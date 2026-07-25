@@ -29,16 +29,26 @@ public sealed class BarSettings
     public string TextColor { get; set; } = "#F5F5F5";
     public bool AutoHide { get; set; }
     public int AutoHideDelay { get; set; } = 800;
+    public int AutoHideAnimationMs { get; set; } = 180;
+    public int RevealThickness { get; set; } = 3;
     public int JumpListCount { get; set; } = 16;
     public bool ScreenProtection { get; set; }
     public int ScreenProtectionDelayMinutes { get; set; } = 5;
     public int ScreenProtectionDimPercent { get; set; } = 35;
+    public bool AdaptiveDimming { get; set; } = true;
+    public int ScreenProtectionShiftPixels { get; set; } = 2;
+    public bool HideStaticWhenDimmed { get; set; }
     public bool AiLauncherEnabled { get; set; } = true;
     public string AiProvider { get; set; } = "ChatGPT";
     public string AiPromptPrefix { get; set; } = "";
     public string CustomAiName { get; set; } = "Custom AI";
     public string CustomAiUrl { get; set; } = "";
     public bool StartWithWindows { get; set; }
+    public int StartupDelaySeconds { get; set; }
+    public bool RestartAfterCrash { get; set; } = true;
+    public bool GlobalHotkeyEnabled { get; set; } = true;
+    public bool TouchMode { get; set; }
+    public bool ReducedMotion { get; set; }
     public List<PinnedItem> Items { get; set; } = [];
 }
 

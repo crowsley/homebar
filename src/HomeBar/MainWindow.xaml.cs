@@ -4,8 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Runtime.InteropServices;
+using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Application = System.Windows.Application;
@@ -23,12 +26,14 @@ using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using Image = System.Windows.Controls.Image;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MessageBox = System.Windows.MessageBox;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using Orientation = System.Windows.Controls.Orientation;
 using Point = System.Windows.Point;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
+using SystemColors = System.Windows.SystemColors;
 using HomeBar.Interop;
 using HomeBar.Models;
 using HomeBar.Services;
@@ -54,6 +59,10 @@ public partial class MainWindow : Window
         Background = new SolidColorBrush(Color.FromRgb(126, 91, 239)),
         CornerRadius = new CornerRadius(2)
     };
+    private HwndSource? _source;
+    private bool _hotkeyRegistered;
+    private const int WmHotkey = 0x0312;
+    private const int HotkeyId = 0x4842;
 
     private App AppHost => (App)Application.Current;
 
@@ -77,6 +86,8 @@ public partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
         _appBar = new AppBar(this);
+        _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        _source?.AddHook(WindowMessageHook);
         ApplySettings();
         _ = CheckForUpdatesAsync(false);
     }
@@ -84,6 +95,9 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _appBar?.Dispose();
+        if (_hotkeyRegistered)
+            UnregisterHotKey(new WindowInteropHelper(this).Handle, HotkeyId);
+        _source?.RemoveHook(WindowMessageHook);
         base.OnClosed(e);
     }
 
@@ -132,14 +146,16 @@ public partial class MainWindow : Window
             var button = new Button
             {
                 Style = (Style)FindResource("BarButton"),
-                Width = Math.Max(56, _settings.IconSize + 20),
-                Height = Math.Max(56, _settings.IconSize + (_settings.ShowLabels ? 30 : 20)),
+                Width = Math.Max(_settings.TouchMode ? 68 : 56, _settings.IconSize + 20),
+                Height = Math.Max(_settings.TouchMode ? 68 : 56, _settings.IconSize + (_settings.ShowLabels ? 30 : 20)),
                 Margin = new Thickness(_settings.HorizontalMargin, 0, _settings.HorizontalMargin, 0),
                 Content = content,
                 ToolTip = _settings.ShowTooltips ? $"{item.Name}\n{item.Path}" : null,
                 Tag = item
             };
             button.Click += Item_Click;
+            AutomationProperties.SetName(button, $"Open {item.Name}");
+            AutomationProperties.SetHelpText(button, item.Path);
             button.PreviewMouseLeftButtonDown += Item_PreviewMouseLeftButtonDown;
             button.PreviewMouseMove += Item_PreviewMouseMove;
 
@@ -393,6 +409,24 @@ public partial class MainWindow : Window
         backup.Items.Add(new Separator());
         backup.Items.Add(dataFolder);
         backup.Items.Add(reset);
+        var diagnostics = new MenuItem { Header = "Diagnostics and recovery" };
+        var openLogs = new MenuItem { Header = "Open diagnostic logs" };
+        openLogs.Click += (_, _) =>
+        {
+            Directory.CreateDirectory(DiagnosticsService.LogsFolder);
+            Process.Start(new ProcessStartInfo(DiagnosticsService.LogsFolder) { UseShellExecute = true });
+        };
+        var exportDiagnostics = new MenuItem { Header = "Export diagnostic package…" };
+        exportDiagnostics.Click += (_, _) => ExportDiagnostics();
+        var resetPositions = new MenuItem { Header = "Reset all bar positions" };
+        resetPositions.Click += (_, _) => ResetAllPositions();
+        var restart = new MenuItem { Header = "Restart Home Bar" };
+        restart.Click += (_, _) => RestartApplication();
+        diagnostics.Items.Add(openLogs);
+        diagnostics.Items.Add(exportDiagnostics);
+        diagnostics.Items.Add(new Separator());
+        diagnostics.Items.Add(resetPositions);
+        diagnostics.Items.Add(restart);
         var checkUpdates = new MenuItem { Header = "Check for updates…" };
         checkUpdates.Click += async (_, _) => await CheckForUpdatesAsync(true);
         var close = new MenuItem { Header = "Close" };
@@ -408,6 +442,7 @@ public partial class MainWindow : Window
         menu.Items.Add(settings);
         menu.Items.Add(shortcuts);
         menu.Items.Add(backup);
+        menu.Items.Add(diagnostics);
         menu.Items.Add(checkUpdates);
         menu.Items.Add(new Separator());
         menu.Items.Add(close);
@@ -468,7 +503,9 @@ public partial class MainWindow : Window
         };
         var light = _settings.Theme == "Light" ||
                     (_settings.Theme == "System" && IsSystemLightTheme());
-        var text = ParseColor(_settings.TextColor,
+        var text = SystemParameters.HighContrast
+            ? SystemColors.WindowTextColor
+            : ParseColor(_settings.TextColor,
             light ? Color.FromRgb(28, 28, 30) : Color.FromRgb(245, 245, 245));
         Application.Current.Resources["TextBrush"] = new SolidColorBrush(text);
         Application.Current.Resources["MutedTextBrush"] = new SolidColorBrush(
@@ -481,7 +518,9 @@ public partial class MainWindow : Window
         Application.Current.Resources["MenuBorderBrush"] = new SolidColorBrush(
             Blend(menuColor, text, 0.32));
         var fallback = light ? Color.FromRgb(245, 245, 247) : Color.FromRgb(31, 31, 35);
-        var background = ParseColor(_settings.BackgroundColor, fallback);
+        var background = SystemParameters.HighContrast
+            ? SystemColors.WindowColor
+            : ParseColor(_settings.BackgroundColor, fallback);
         Background = _settings.Transparency == "Opaque"
             ? new SolidColorBrush(Color.FromRgb(background.R, background.G, background.B))
             : Brushes.Transparent;
@@ -489,11 +528,57 @@ public partial class MainWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
             WindowsTheme.Apply(hwnd, _settings.Transparency, background, _settings.BarOpacity, !light);
+        ConfigureGlobalHotkey(hwnd);
         AppHost.Save();
         SyncStartupShortcut();
         RenderItems();
         _appBar?.Register(_settings.Edge, _settings.Height, _settings.MonitorDeviceName);
         RecordActivity();
+    }
+
+    private void ConfigureGlobalHotkey(IntPtr hwnd)
+    {
+        if (_hotkeyRegistered)
+        {
+            UnregisterHotKey(hwnd, HotkeyId);
+            _hotkeyRegistered = false;
+        }
+        if (_settings.GlobalHotkeyEnabled)
+            _hotkeyRegistered = RegisterHotKey(hwnd, HotkeyId, 0x0001 | 0x0002, 0x20);
+    }
+
+    private IntPtr WindowMessageHook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message == WmHotkey && wParam.ToInt32() == HotkeyId)
+        {
+            AppHost.ShowSearch();
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
+    private void Window_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            AppHost.ShowSearch();
+            e.Handled = true;
+            return;
+        }
+        if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return;
+        var number = e.SystemKey switch
+        {
+            Key.D1 or Key.NumPad1 => 1, Key.D2 or Key.NumPad2 => 2, Key.D3 or Key.NumPad3 => 3,
+            Key.D4 or Key.NumPad4 => 4, Key.D5 or Key.NumPad5 => 5, Key.D6 or Key.NumPad6 => 6,
+            Key.D7 or Key.NumPad7 => 7, Key.D8 or Key.NumPad8 => 8, Key.D9 or Key.NumPad9 => 9,
+            _ => 0
+        };
+        var item = _settings.Items.Where(x => !x.IsSeparator).ElementAtOrDefault(number - 1);
+        if (item is not null)
+        {
+            Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true });
+            e.Handled = true;
+        }
     }
 
     private void ConfigureOrientation(bool vertical)
@@ -668,7 +753,12 @@ public partial class MainWindow : Window
     private void RecordActivity()
     {
         _lastActivity = DateTime.Now;
+        BeginAnimation(OpacityProperty, null);
         if (Opacity < 1) Opacity = 1;
+        BarLayout.RenderTransform = Transform.Identity;
+        HomeArea.Visibility = Visibility.Visible;
+        foreach (FrameworkElement element in ItemsPanel.Children.OfType<FrameworkElement>())
+            if (element.Tag is PinnedItem { IsSeparator: true }) element.Visibility = Visibility.Visible;
     }
 
     private void CheckScreenProtection()
@@ -679,7 +769,27 @@ public partial class MainWindow : Window
             return;
         }
         if (DateTime.Now - _lastActivity >= TimeSpan.FromMinutes(_settings.ScreenProtectionDelayMinutes))
-            Opacity = _settings.ScreenProtectionDimPercent / 100d;
+        {
+            var idle = DateTime.Now - _lastActivity;
+            var target = _settings.ScreenProtectionDimPercent / 100d;
+            if (_settings.AdaptiveDimming)
+                target = Math.Max(0.1, target - Math.Min(0.2, idle.TotalMinutes / 120d));
+            Opacity = target;
+            var shift = _settings.ScreenProtectionShiftPixels;
+            if (shift > 0)
+            {
+                var phase = (int)(DateTime.Now.TimeOfDay.TotalSeconds / 30) % 4;
+                BarLayout.RenderTransform = new TranslateTransform(
+                    phase is 0 or 3 ? -shift : shift,
+                    phase < 2 ? -shift : shift);
+            }
+            if (_settings.HideStaticWhenDimmed)
+            {
+                HomeArea.Visibility = Visibility.Collapsed;
+                foreach (FrameworkElement element in ItemsPanel.Children.OfType<FrameworkElement>())
+                    if (element.Tag is PinnedItem { IsSeparator: true }) element.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 
     private void CreateShortcut(string folder, bool desktop)
@@ -826,6 +936,54 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ExportDiagnostics()
+    {
+        var picker = new SaveFileDialog
+        {
+            Title = "Export Home Bar diagnostics",
+            Filter = "ZIP archive|*.zip",
+            FileName = $"HomeBar-Diagnostics-{DateTime.Now:yyyy-MM-dd}.zip"
+        };
+        if (picker.ShowDialog(this) != true) return;
+        try
+        {
+            DiagnosticsService.Export(picker.FileName, AppHost.Settings);
+            MessageBox.Show("The diagnostic package was exported. Pinned paths are redacted.",
+                "Home Bar", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            DiagnosticsService.Log("Diagnostic export failed.", ex);
+            MessageBox.Show($"Diagnostics could not be exported.\n\n{ex.Message}", "Home Bar");
+        }
+    }
+
+    private void ResetAllPositions()
+    {
+        var primary = System.Windows.Forms.Screen.PrimaryScreen?.DeviceName ?? "";
+        foreach (var bar in AppHost.Settings.Bars)
+        {
+            bar.MonitorDeviceName = primary;
+            bar.Edge = "Top";
+        }
+        AppHost.Save();
+        foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
+            window.ApplySettings();
+    }
+
+    private void RestartApplication()
+    {
+        DiagnosticsService.Log("User requested application restart.");
+        Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true });
+        AppHost.ExitAll();
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint virtualKey);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+
     private void StartHideTimer()
     {
         if (!_settings.AutoHide || _popupOpen) return;
@@ -837,14 +995,34 @@ public partial class MainWindow : Window
     {
         _hideTimer.Stop();
         if (!_settings.AutoHide || IsMouseOver || _popupOpen) return;
-        _appBar?.Register(_settings.Edge, 3, _settings.MonitorDeviceName);
+        void Collapse() =>
+            _appBar?.Register(_settings.Edge, _settings.RevealThickness, _settings.MonitorDeviceName);
+        if (_settings.ReducedMotion || _settings.AutoHideAnimationMs == 0)
+        {
+            Collapse();
+            return;
+        }
+        var animation = new DoubleAnimation(1, 0.12,
+            TimeSpan.FromMilliseconds(_settings.AutoHideAnimationMs));
+        animation.Completed += (_, _) =>
+        {
+            Collapse();
+            BeginAnimation(OpacityProperty, null);
+            Opacity = 1;
+        };
+        BeginAnimation(OpacityProperty, animation);
     }
 
     private void RevealBar()
     {
         _hideTimer.Stop();
         if (_settings.AutoHide)
+        {
             _appBar?.Register(_settings.Edge, _settings.Height, _settings.MonitorDeviceName);
+            if (!_settings.ReducedMotion && _settings.AutoHideAnimationMs > 0)
+                BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1,
+                    TimeSpan.FromMilliseconds(_settings.AutoHideAnimationMs)));
+        }
     }
 
     private void SaveAndRefresh()

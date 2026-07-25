@@ -4,7 +4,7 @@ Home Bar is a modern desktop shortcut bar for Windows 11. It is inspired by
 [Linkbar](https://github.com/ATGH15102AFMLD/Linkbar), but uses a new .NET 8/WPF
 codebase designed for current Windows displays and desktop behavior.
 
-## Current milestone
+## Home Bar 1.0
 
 - Native top or bottom desktop app bar that reserves screen space
 - Windows 11 dark backdrop and rounded interaction surfaces
@@ -26,6 +26,17 @@ codebase designed for current Windows displays and desktop behavior.
 - AI Launcher for ChatGPT, Copilot, Gemini, Claude, Perplexity, or a custom provider
 - Optional reusable AI prompt prefix and explicit clipboard-to-AI workflow
 - Start-with-Windows control plus settings export, import, reset, and recovery access
+- Multiple named bars with independent monitor, edge, appearance, and items
+- Cross-bar drag reordering with insertion markers
+- Folder flyouts that cooperate with auto-hide
+- Startup delay and optional crash recovery
+- Animated auto-hide with configurable reveal strip and reduced-motion support
+- Adaptive OLED protection with pixel shifting and static-element hiding
+- Native cached Windows shell icons
+- Global `Ctrl+Alt+Space` search, `Ctrl+F`, and `Alt+1` through `Alt+9` launching
+- High-contrast, touch-size, screen-reader, and keyboard accessibility
+- Atomic settings, automatic backup recovery, diagnostics, restart, and position repair
+- Unsigned Windows installer, uninstall support, portable package, and GitHub update checks
 
 ## Build
 

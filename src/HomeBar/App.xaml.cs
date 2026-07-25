@@ -2,6 +2,8 @@ using System.Windows;
 using HomeBar.Models;
 using HomeBar.Services;
 using Application = System.Windows.Application;
+using System.Diagnostics;
+using System.Windows.Threading;
 
 namespace HomeBar;
 
@@ -10,12 +12,16 @@ public partial class App : Application
     private readonly SettingsStore _store = new();
     public AppSettings Settings { get; private set; } = new();
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         Settings = _store.Load();
         if (Settings.Bars.Count == 0) Settings.Bars.Add(SettingsStore.NewBarSettings());
+        DispatcherUnhandledException += HandleUnhandledException;
+        var delay = Settings.Bars.Max(x => x.StartupDelaySeconds);
+        if (delay > 0) await Task.Delay(TimeSpan.FromSeconds(delay));
         foreach (var bar in Settings.Bars.ToList()) ShowBar(bar);
+        DiagnosticsService.Log($"Home Bar {AppVersion.Current} started with {Settings.Bars.Count} bar(s).");
     }
 
     public void Save() => _store.Save(Settings);
@@ -60,6 +66,37 @@ public partial class App : Application
         Shutdown();
     }
 
+    public void ShowSearch()
+    {
+        var existing = Windows.OfType<SearchWindow>().FirstOrDefault();
+        if (existing is not null)
+        {
+            existing.Activate();
+            return;
+        }
+        new SearchWindow(Settings).Show();
+    }
+
     private void ShowBar(BarSettings bar) =>
         new MainWindow(_store, bar).Show();
+
+    private void HandleUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        DiagnosticsService.Log("Unexpected application failure.", e.Exception);
+        if (Settings.Bars.Any(x => x.RestartAfterCrash) &&
+            !Environment.GetCommandLineArgs().Contains("--restarted"))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
+                {
+                    UseShellExecute = true,
+                    Arguments = "--restarted"
+                });
+            }
+            catch { }
+        }
+        e.Handled = true;
+        Shutdown(-1);
+    }
 }

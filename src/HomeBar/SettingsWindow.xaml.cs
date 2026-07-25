@@ -48,11 +48,21 @@ public partial class SettingsWindow : Window
         LockedBox.IsChecked = settings.Locked;
         AutoHideBox.IsChecked = settings.AutoHide;
         AutoHideDelayBox.Text = settings.AutoHideDelay.ToString();
+        AutoHideAnimationBox.Text = settings.AutoHideAnimationMs.ToString();
+        RevealThicknessBox.Text = settings.RevealThickness.ToString();
         JumpListBox.Text = settings.JumpListCount.ToString();
         ScreenProtectionBox.IsChecked = settings.ScreenProtection;
         ProtectionDelayBox.Text = settings.ScreenProtectionDelayMinutes.ToString();
         ProtectionDimBox.Text = settings.ScreenProtectionDimPercent.ToString();
+        ProtectionShiftBox.Text = settings.ScreenProtectionShiftPixels.ToString();
+        AdaptiveDimmingBox.IsChecked = settings.AdaptiveDimming;
+        HideStaticBox.IsChecked = settings.HideStaticWhenDimmed;
         StartWithWindowsBox.IsChecked = settings.StartWithWindows;
+        StartupDelayBox.Text = settings.StartupDelaySeconds.ToString();
+        RestartAfterCrashBox.IsChecked = settings.RestartAfterCrash;
+        GlobalHotkeyBox.IsChecked = settings.GlobalHotkeyEnabled;
+        TouchModeBox.IsChecked = settings.TouchMode;
+        ReducedMotionBox.IsChecked = settings.ReducedMotion;
         AiEnabledBox.IsChecked = settings.AiLauncherEnabled;
         Select(AiProviderBox, settings.AiProvider);
         AiPrefixBox.Text = settings.AiPromptPrefix;
@@ -62,6 +72,61 @@ public partial class SettingsWindow : Window
     }
 
     private void Apply_Click(object sender, RoutedEventArgs e) => Save();
+
+    private void ResetPage_Click(object sender, RoutedEventArgs e)
+    {
+        var defaults = HomeBar.Services.SettingsStore.NewBarSettings(_settings.Name);
+        switch (Tabs.SelectedIndex)
+        {
+            case 0:
+                Select(EdgeBox, defaults.Edge);
+                OrderBox.SelectedIndex = 0;
+                Select(AlignmentBox, defaults.Alignment);
+                HeightBox.Text = defaults.Height.ToString();
+                TopmostBox.IsChecked = defaults.AlwaysOnTop;
+                Select(ThemeBox, defaults.Theme);
+                Select(TransparencyBox, defaults.Transparency);
+                OpacityBox.Text = defaults.BarOpacity.ToString();
+                BackgroundColorBox.Text = defaults.BackgroundColor;
+                MenuColorBox.Text = defaults.MenuColor;
+                TextColorBox.Text = defaults.TextColor;
+                break;
+            case 1:
+                IconSizeBox.Text = defaults.IconSize.ToString();
+                MarginBox.Text = defaults.HorizontalMargin.ToString();
+                LabelsBox.IsChecked = defaults.ShowLabels;
+                TooltipsBox.IsChecked = defaults.ShowTooltips;
+                LockedBox.IsChecked = defaults.Locked;
+                break;
+            case 2:
+                AutoHideBox.IsChecked = defaults.AutoHide;
+                AutoHideDelayBox.Text = defaults.AutoHideDelay.ToString();
+                AutoHideAnimationBox.Text = defaults.AutoHideAnimationMs.ToString();
+                RevealThicknessBox.Text = defaults.RevealThickness.ToString();
+                break;
+            case 3:
+                ScreenProtectionBox.IsChecked = defaults.ScreenProtection;
+                ProtectionDelayBox.Text = defaults.ScreenProtectionDelayMinutes.ToString();
+                ProtectionDimBox.Text = defaults.ScreenProtectionDimPercent.ToString();
+                ProtectionShiftBox.Text = defaults.ScreenProtectionShiftPixels.ToString();
+                AdaptiveDimmingBox.IsChecked = defaults.AdaptiveDimming;
+                HideStaticBox.IsChecked = defaults.HideStaticWhenDimmed;
+                StartWithWindowsBox.IsChecked = defaults.StartWithWindows;
+                StartupDelayBox.Text = defaults.StartupDelaySeconds.ToString();
+                RestartAfterCrashBox.IsChecked = defaults.RestartAfterCrash;
+                GlobalHotkeyBox.IsChecked = defaults.GlobalHotkeyEnabled;
+                TouchModeBox.IsChecked = defaults.TouchMode;
+                ReducedMotionBox.IsChecked = defaults.ReducedMotion;
+                break;
+            case 4:
+                AiEnabledBox.IsChecked = defaults.AiLauncherEnabled;
+                Select(AiProviderBox, defaults.AiProvider);
+                AiPrefixBox.Text = defaults.AiPromptPrefix;
+                CustomAiNameBox.Text = defaults.CustomAiName;
+                CustomAiUrlBox.Text = defaults.CustomAiUrl;
+                break;
+        }
+    }
 
     private void Ok_Click(object sender, RoutedEventArgs e)
     {
@@ -91,11 +156,21 @@ public partial class SettingsWindow : Window
         _settings.Locked = LockedBox.IsChecked == true;
         _settings.AutoHide = AutoHideBox.IsChecked == true;
         _settings.AutoHideDelay = Number(AutoHideDelayBox, 100, 10000, 800);
+        _settings.AutoHideAnimationMs = Number(AutoHideAnimationBox, 0, 2000, 180);
+        _settings.RevealThickness = Number(RevealThicknessBox, 1, 20, 3);
         _settings.JumpListCount = Number(JumpListBox, 0, 60, 16);
         _settings.ScreenProtection = ScreenProtectionBox.IsChecked == true;
         _settings.ScreenProtectionDelayMinutes = Number(ProtectionDelayBox, 1, 240, 5);
         _settings.ScreenProtectionDimPercent = Number(ProtectionDimBox, 10, 80, 35);
+        _settings.ScreenProtectionShiftPixels = Number(ProtectionShiftBox, 0, 8, 2);
+        _settings.AdaptiveDimming = AdaptiveDimmingBox.IsChecked == true;
+        _settings.HideStaticWhenDimmed = HideStaticBox.IsChecked == true;
         _settings.StartWithWindows = StartWithWindowsBox.IsChecked == true;
+        _settings.StartupDelaySeconds = Number(StartupDelayBox, 0, 120, 0);
+        _settings.RestartAfterCrash = RestartAfterCrashBox.IsChecked == true;
+        _settings.GlobalHotkeyEnabled = GlobalHotkeyBox.IsChecked == true;
+        _settings.TouchMode = TouchModeBox.IsChecked == true;
+        _settings.ReducedMotion = ReducedMotionBox.IsChecked == true;
         _settings.AiLauncherEnabled = AiEnabledBox.IsChecked == true;
         _settings.AiProvider = Value(AiProviderBox);
         _settings.AiPromptPrefix = AiPrefixBox.Text;

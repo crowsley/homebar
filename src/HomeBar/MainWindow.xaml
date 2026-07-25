@@ -6,7 +6,7 @@
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
         Topmost="True" Background="{StaticResource SurfaceBrush}"
         AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver"
-        DragLeave="Window_DragLeave">
+        DragLeave="Window_DragLeave" KeyDown="Window_KeyDown">
   <Window.Resources>
     <Style x:Key="BarButton" TargetType="Button">
       <Setter Property="Width" Value="56"/>
@@ -42,7 +42,8 @@
     <StackPanel x:Name="HomeArea" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
       <Border x:Name="DragHandle" Width="42" Height="42" CornerRadius="12" Background="#FF6750A4" Margin="4,0,10,0"
               ToolTip="Click to ask AI; drag Home Bar to another screen edge"
-              MouseLeftButtonUp="AiLauncher_Click">
+              MouseLeftButtonUp="AiLauncher_Click"
+              AutomationProperties.Name="Home Bar AI launcher and drag handle">
         <TextBlock Text="⌂" FontFamily="Segoe UI Symbol" FontSize="25"
                    Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
@@ -52,7 +53,8 @@
     <StackPanel x:Name="MenuArea" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
       <TextBlock x:Name="DropHint" Text="Drop apps or folders here" Foreground="{StaticResource MutedTextBrush}"
                  VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed"/>
-      <Button Style="{StaticResource BarButton}" Width="44" Height="44" ToolTip="Home Bar menu" Click="Menu_Click">
+      <Button Style="{StaticResource BarButton}" Width="44" Height="44" ToolTip="Home Bar menu" Click="Menu_Click"
+              AutomationProperties.Name="Open Home Bar menu">
         <TextBlock Text="⋯" FontSize="25" Foreground="{StaticResource TextBrush}" Margin="0,-8,0,0"/>
       </Button>
     </StackPanel>

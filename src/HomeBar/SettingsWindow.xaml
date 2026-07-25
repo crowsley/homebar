@@ -138,8 +138,13 @@
           <CheckBox x:Name="AutoHideBox" Content="Automatically hide Home Bar" Margin="0,0,0,18"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/></Grid.RowDefinitions>
             <TextBlock Text="Hide delay (milliseconds)" VerticalAlignment="Center"/>
             <TextBox x:Name="AutoHideDelayBox" Grid.Column="1"/>
+            <TextBlock Grid.Row="1" Text="Animation (milliseconds)" VerticalAlignment="Center"/>
+            <TextBox x:Name="AutoHideAnimationBox" Grid.Row="1" Grid.Column="1"/>
+            <TextBlock Grid.Row="2" Text="Reveal strip (pixels)" VerticalAlignment="Center"/>
+            <TextBox x:Name="RevealThicknessBox" Grid.Row="2" Grid.Column="1"/>
           </Grid>
           <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" Foreground="#666"
                      Text="When enabled, the bar collapses to a thin reveal strip after the pointer leaves it."/>
@@ -160,16 +165,37 @@
           <CheckBox x:Name="ScreenProtectionBox" Content="Dim the bar and icons after inactivity" Margin="0,0,0,14"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
-            <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
+              <RowDefinition Height="42"/><RowDefinition Height="42"/>
+            </Grid.RowDefinitions>
             <TextBlock Text="Dim after (minutes)" VerticalAlignment="Center"/>
             <TextBox x:Name="ProtectionDelayBox" Grid.Column="1"/>
             <TextBlock Grid.Row="1" Text="Dim brightness (10–80%)" VerticalAlignment="Center"/>
             <TextBox x:Name="ProtectionDimBox" Grid.Row="1" Grid.Column="1"/>
+            <TextBlock Grid.Row="2" Text="Pixel shift (0–8 px)" VerticalAlignment="Center"/>
+            <TextBox x:Name="ProtectionShiftBox" Grid.Row="2" Grid.Column="1"/>
+            <CheckBox x:Name="AdaptiveDimmingBox" Grid.Row="3" Grid.ColumnSpan="2"
+                      Content="Gradually dim further during long inactivity" VerticalAlignment="Center"/>
+            <CheckBox x:Name="HideStaticBox" Grid.Row="4" Grid.ColumnSpan="2"
+                      Content="Hide Home icon and separators while dimmed" VerticalAlignment="Center"/>
           </Grid>
           <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="#666"
                      Text="Pointer movement immediately restores full brightness. This reduces persistent static brightness; it cannot guarantee prevention of display burn-in."/>
           <TextBlock Text="Windows startup" FontSize="20" Foreground="#6750A4" Margin="0,28,0,14"/>
           <CheckBox x:Name="StartWithWindowsBox" Content="Start Home Bar when I sign in to Windows"/>
+          <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+            <TextBlock Text="Startup delay (seconds)" VerticalAlignment="Center"/>
+            <TextBox x:Name="StartupDelayBox" Grid.Column="1"/>
+            <CheckBox x:Name="RestartAfterCrashBox" Grid.Row="1" Grid.ColumnSpan="2"
+                      Content="Restart Home Bar after an unexpected failure" VerticalAlignment="Center"/>
+          </Grid>
+          <TextBlock Text="Accessibility and input" FontSize="20" Foreground="#6750A4" Margin="0,28,0,14"/>
+          <CheckBox x:Name="GlobalHotkeyBox" Content="Enable global Ctrl+Alt+Space search shortcut" Margin="0,0,0,10"/>
+          <CheckBox x:Name="TouchModeBox" Content="Use larger touch-friendly controls" Margin="0,0,0,10"/>
+          <CheckBox x:Name="ReducedMotionBox" Content="Reduce animation and motion"/>
         </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -212,7 +238,7 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <TextBlock Text="Home Bar" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-          <TextBlock Text="Version 0.5.0" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
+          <TextBlock Text="Version 1.0.0" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
           <TextBlock Text="A modern Windows 11 desktop shortcut bar inspired by Linkbar."
                      TextAlignment="Center" TextWrapping="Wrap" Width="330" Margin="0,18"/>
           <TextBlock Text="MIT licensed" HorizontalAlignment="Center" Foreground="#6750A4"/>
@@ -220,6 +246,7 @@
       </TabItem>
     </TabControl>
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Button Content="Reset page" Click="ResetPage_Click"/>
       <Button Content="OK" IsDefault="True" Click="Ok_Click" Background="#6750A4" Foreground="White"/>
       <Button Content="Cancel" IsCancel="True"/>
       <Button Content="Apply" Click="Apply_Click"/>
