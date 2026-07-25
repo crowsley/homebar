@@ -62,14 +62,14 @@ section passes.
 ## Phase 6 — Release validation
 
 - [x] Release build succeeds with zero warnings and errors
-- [ ] Automated workflow succeeds
+- [x] Automated workflow succeeds
 - [x] Installer performs a clean installation
 - [x] Start-menu entry launches Home Bar
 - [x] Upgrade preserves settings
 - [x] Uninstaller removes application files and shortcuts
 - [x] Portable build launches
-- [ ] Update checker recognizes the published release
-- [ ] `v1.0.0` GitHub release is public and downloadable
+- [x] Update checker recognizes the published release
+- [x] `v1.0.0` GitHub release is public and downloadable
 
 ## Signing
 
