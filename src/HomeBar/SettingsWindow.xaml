@@ -1,0 +1,218 @@
+<Window x:Class="HomeBar.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Home Bar settings" Width="550" Height="680"
+        Icon="Assets/HomeBar.png"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#F7F7F7" Foreground="#1A1A1A"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+  <Window.Resources>
+    <Style TargetType="GroupBox">
+      <Setter Property="Margin" Value="0,0,0,14"/>
+      <Setter Property="Padding" Value="12"/>
+      <Setter Property="BorderBrush" Value="#18000000"/>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="MinWidth" Value="210"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="MinWidth" Value="86"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="18">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <TabControl x:Name="Tabs">
+      <TabItem Header="Panel">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="14">
+            <TextBlock Text="Configure appearance" FontSize="20" Foreground="#6750A4" Margin="0,0,0,14"/>
+            <GroupBox Header="Layout">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
+                  <RowDefinition Height="42"/><RowDefinition Height="42"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Position on screen" VerticalAlignment="Center"/>
+                <ComboBox x:Name="EdgeBox" Grid.Column="1" SelectedIndex="0">
+                  <ComboBoxItem Content="Top"/><ComboBoxItem Content="Bottom"/>
+                  <ComboBoxItem Content="Left"/><ComboBoxItem Content="Right"/>
+                </ComboBox>
+                <TextBlock Grid.Row="1" Text="Order of shortcuts" VerticalAlignment="Center"/>
+                <ComboBox x:Name="OrderBox" Grid.Row="1" Grid.Column="1" SelectedIndex="0">
+                  <ComboBoxItem Content="Left to right"/><ComboBoxItem Content="Right to left"/>
+                </ComboBox>
+                <TextBlock Grid.Row="2" Text="Align shortcuts" VerticalAlignment="Center"/>
+                <ComboBox x:Name="AlignmentBox" Grid.Row="2" Grid.Column="1" SelectedIndex="1">
+                  <ComboBoxItem Content="Left"/><ComboBoxItem Content="Center"/><ComboBoxItem Content="Right"/>
+                </ComboBox>
+                <TextBlock Grid.Row="3" Text="Bar thickness" VerticalAlignment="Center"/>
+                <TextBox x:Name="HeightBox" Grid.Row="3" Grid.Column="1"/>
+                <CheckBox x:Name="TopmostBox" Grid.Row="4" Grid.ColumnSpan="2"
+                          Content="Keep Home Bar on top of other windows" VerticalAlignment="Center"/>
+              </Grid>
+            </GroupBox>
+            <GroupBox Header="Style">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition/><ColumnDefinition Width="190"/><ColumnDefinition Width="42"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
+                  <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Choose your colour" VerticalAlignment="Center"/>
+                <ComboBox x:Name="ThemeBox" Grid.Column="1" Grid.ColumnSpan="2"
+                          SelectionChanged="ThemeBox_SelectionChanged">
+                  <ComboBoxItem Content="Dark"/><ComboBoxItem Content="Light"/><ComboBoxItem Content="System"/>
+                </ComboBox>
+                <TextBlock Grid.Row="1" Text="Transparency" VerticalAlignment="Center"/>
+                <ComboBox x:Name="TransparencyBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2">
+                  <ComboBoxItem Content="Opaque"/><ComboBoxItem Content="Transparent"/><ComboBoxItem Content="Glass"/>
+                </ComboBox>
+                <TextBlock Grid.Row="2" Text="Bar opacity (20–100%)" VerticalAlignment="Center"/>
+                <TextBox x:Name="OpacityBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"/>
+                <TextBlock Grid.Row="3" Text="Background colour" VerticalAlignment="Center"/>
+                <TextBox x:Name="BackgroundColorBox" Grid.Row="3" Grid.Column="1" ToolTip="Hex colour, for example #1F1F23"/>
+                <Button Grid.Row="3" Grid.Column="2" Content="🎨" MinWidth="34" Margin="6,0,0,0"
+                        ToolTip="Choose background colour" Click="BackgroundColor_Click"/>
+                <TextBlock Grid.Row="4" Text="Menu colour" VerticalAlignment="Center"/>
+                <TextBox x:Name="MenuColorBox" Grid.Row="4" Grid.Column="1" ToolTip="ARGB or RGB hex colour"/>
+                <Button Grid.Row="4" Grid.Column="2" Content="🎨" MinWidth="34" Margin="6,0,0,0"
+                        ToolTip="Choose menu colour" Click="MenuColor_Click"/>
+                <TextBlock Grid.Row="5" Text="Text colour" VerticalAlignment="Center"/>
+                <TextBox x:Name="TextColorBox" Grid.Row="5" Grid.Column="1" ToolTip="Hex colour, for example #F5F5F5"/>
+                <Button Grid.Row="5" Grid.Column="2" Content="🎨" MinWidth="34" Margin="6,0,0,0"
+                        ToolTip="Choose text colour" Click="TextColor_Click"/>
+              </Grid>
+            </GroupBox>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Items">
+        <StackPanel Margin="14">
+          <TextBlock Text="Shortcuts" FontSize="20" Foreground="#6750A4" Margin="0,0,0,14"/>
+          <GroupBox Header="Size and spacing">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
+                <RowDefinition Height="42"/><RowDefinition Height="42"/>
+              </Grid.RowDefinitions>
+              <TextBlock Text="Icon size" VerticalAlignment="Center"/>
+              <TextBox x:Name="IconSizeBox" Grid.Column="1"/>
+              <TextBlock Grid.Row="1" Text="Horizontal margin" VerticalAlignment="Center"/>
+              <TextBox x:Name="MarginBox" Grid.Row="1" Grid.Column="1"/>
+              <CheckBox x:Name="LabelsBox" Grid.Row="2" Grid.ColumnSpan="2" Content="Show item names" VerticalAlignment="Center"/>
+              <CheckBox x:Name="TooltipsBox" Grid.Row="3" Grid.ColumnSpan="2" Content="Show tooltips" VerticalAlignment="Center"/>
+              <CheckBox x:Name="LockedBox" Grid.Row="4" Grid.ColumnSpan="2" Content="Lock item editing" VerticalAlignment="Center"/>
+            </Grid>
+          </GroupBox>
+          <TextBlock Text="Drag items directly onto Home Bar to add them. Right-click an item to open or remove it."
+                     TextWrapping="Wrap" Foreground="#666"/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Auto-hide">
+        <StackPanel Margin="14">
+          <TextBlock Text="Auto-hide" FontSize="20" Foreground="#6750A4" Margin="0,0,0,14"/>
+          <CheckBox x:Name="AutoHideBox" Content="Automatically hide Home Bar" Margin="0,0,0,18"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+            <TextBlock Text="Hide delay (milliseconds)" VerticalAlignment="Center"/>
+            <TextBox x:Name="AutoHideDelayBox" Grid.Column="1"/>
+          </Grid>
+          <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" Foreground="#666"
+                     Text="When enabled, the bar collapses to a thin reveal strip after the pointer leaves it."/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Additional">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="14">
+          <TextBlock Text="Jump lists" FontSize="20" Foreground="#6750A4" Margin="0,0,0,14"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+            <TextBlock Text="Recent items to display" VerticalAlignment="Center"/>
+            <TextBox x:Name="JumpListBox" Grid.Column="1"/>
+          </Grid>
+          <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" Foreground="#666"
+                     Text="This preference is stored for the upcoming Windows recent-items integration."/>
+          <TextBlock Text="OLED / LED screen protection" FontSize="20" Foreground="#6750A4" Margin="0,28,0,14"/>
+          <CheckBox x:Name="ScreenProtectionBox" Content="Dim the bar and icons after inactivity" Margin="0,0,0,14"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+            <TextBlock Text="Dim after (minutes)" VerticalAlignment="Center"/>
+            <TextBox x:Name="ProtectionDelayBox" Grid.Column="1"/>
+            <TextBlock Grid.Row="1" Text="Dim brightness (10–80%)" VerticalAlignment="Center"/>
+            <TextBox x:Name="ProtectionDimBox" Grid.Row="1" Grid.Column="1"/>
+          </Grid>
+          <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="#666"
+                     Text="Pointer movement immediately restores full brightness. This reduces persistent static brightness; it cannot guarantee prevention of display burn-in."/>
+          <TextBlock Text="Windows startup" FontSize="20" Foreground="#6750A4" Margin="0,28,0,14"/>
+          <CheckBox x:Name="StartWithWindowsBox" Content="Start Home Bar when I sign in to Windows"/>
+        </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="AI">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="14">
+            <TextBlock Text="AI Launcher" FontSize="20" Foreground="#6750A4" Margin="0,0,0,14"/>
+            <CheckBox x:Name="AiEnabledBox" Content="Enable the Home Bar AI Launcher" Margin="0,0,0,16"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="250"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="42"/><RowDefinition Height="82"/>
+                <RowDefinition Height="42"/><RowDefinition Height="42"/>
+              </Grid.RowDefinitions>
+              <TextBlock Text="Default provider" VerticalAlignment="Center"/>
+              <ComboBox x:Name="AiProviderBox" Grid.Column="1">
+                <ComboBoxItem Content="ChatGPT"/><ComboBoxItem Content="Microsoft Copilot"/>
+                <ComboBoxItem Content="Google Gemini"/><ComboBoxItem Content="Claude"/>
+                <ComboBoxItem Content="Perplexity"/><ComboBoxItem Content="Custom AI"/>
+              </ComboBox>
+              <TextBlock Grid.Row="1" Text="Prompt prefix" VerticalAlignment="Top" Margin="0,9,0,0"/>
+              <TextBox x:Name="AiPrefixBox" Grid.Row="1" Grid.Column="1" Height="72"
+                       AcceptsReturn="True" TextWrapping="Wrap"
+                       ToolTip="Optional reusable instruction added before every prompt"/>
+              <TextBlock Grid.Row="2" Text="Custom AI name" VerticalAlignment="Center"/>
+              <TextBox x:Name="CustomAiNameBox" Grid.Row="2" Grid.Column="1"/>
+              <TextBlock Grid.Row="3" Text="Custom AI URL" VerticalAlignment="Center"/>
+              <TextBox x:Name="CustomAiUrlBox" Grid.Row="3" Grid.Column="1"
+                       ToolTip="Use {query} where the encoded prompt should be inserted"/>
+            </Grid>
+            <TextBlock Margin="0,18,0,0" TextWrapping="Wrap" Foreground="#666"
+                       Text="The launcher opens your selected AI website in the default browser. The prompt is copied to the clipboard as a fallback. Clipboard content is only used when you explicitly choose Use clipboard."/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="About">
+        <StackPanel Margin="22" HorizontalAlignment="Center">
+          <Border Width="72" Height="72" CornerRadius="20" Background="#6750A4" Margin="0,14">
+            <TextBlock Text="⌂" FontFamily="Segoe UI Symbol" FontSize="42" Foreground="White"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Home Bar" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+          <TextBlock Text="Version 0.5.0" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
+          <TextBlock Text="A modern Windows 11 desktop shortcut bar inspired by Linkbar."
+                     TextAlignment="Center" TextWrapping="Wrap" Width="330" Margin="0,18"/>
+          <TextBlock Text="MIT licensed" HorizontalAlignment="Center" Foreground="#6750A4"/>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Button Content="OK" IsDefault="True" Click="Ok_Click" Background="#6750A4" Foreground="White"/>
+      <Button Content="Cancel" IsCancel="True"/>
+      <Button Content="Apply" Click="Apply_Click"/>
+    </StackPanel>
+  </Grid>
+</Window>
