@@ -36,6 +36,16 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="14">
             <TextBlock Text="Configure appearance" FontSize="20" Foreground="#6750A4" Margin="0,0,0,14"/>
+            <GroupBox Header="Bar">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+                <TextBlock Text="Bar name" VerticalAlignment="Center"/>
+                <TextBox x:Name="BarNameBox" Grid.Column="1"/>
+                <TextBlock Grid.Row="1" Text="Monitor" VerticalAlignment="Center"/>
+                <ComboBox x:Name="MonitorBox" Grid.Row="1" Grid.Column="1"/>
+              </Grid>
+            </GroupBox>
             <GroupBox Header="Layout">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>

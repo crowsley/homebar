@@ -18,6 +18,18 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         _settings = settings;
         _apply = apply;
+        BarNameBox.Text = settings.Name;
+        foreach (var screen in System.Windows.Forms.Screen.AllScreens)
+            MonitorBox.Items.Add(new ComboBoxItem
+            {
+                Content = screen.Primary ? $"{screen.DeviceName} (Primary)" : screen.DeviceName,
+                Tag = screen.DeviceName
+            });
+        foreach (ComboBoxItem item in MonitorBox.Items)
+            if (string.Equals(item.Tag?.ToString(), settings.MonitorDeviceName, StringComparison.OrdinalIgnoreCase))
+                MonitorBox.SelectedItem = item;
+        if (MonitorBox.SelectedIndex < 0)
+            MonitorBox.SelectedIndex = System.Windows.Forms.Screen.AllScreens.ToList().FindIndex(x => x.Primary);
         Select(EdgeBox, settings.Edge);
         OrderBox.SelectedIndex = settings.ReverseOrder ? 1 : 0;
         Select(AlignmentBox, settings.Alignment);
@@ -59,6 +71,8 @@ public partial class SettingsWindow : Window
 
     private void Save()
     {
+        _settings.Name = string.IsNullOrWhiteSpace(BarNameBox.Text) ? "Home" : BarNameBox.Text.Trim();
+        _settings.MonitorDeviceName = (MonitorBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "";
         _settings.Edge = Value(EdgeBox);
         _settings.ReverseOrder = OrderBox.SelectedIndex == 1;
         _settings.Alignment = Value(AlignmentBox);

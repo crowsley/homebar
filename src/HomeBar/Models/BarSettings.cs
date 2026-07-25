@@ -1,7 +1,16 @@
 namespace HomeBar.Models;
 
+public sealed class AppSettings
+{
+    public int SchemaVersion { get; set; } = 1;
+    public List<BarSettings> Bars { get; set; } = [];
+}
+
 public sealed class BarSettings
 {
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Name { get; set; } = "Home";
+    public string MonitorDeviceName { get; set; } = "";
     public string Edge { get; set; } = "Top";
     public int Height { get; set; } = 68;
     public string Alignment { get; set; } = "Center";
@@ -35,6 +44,7 @@ public sealed class BarSettings
 
 public sealed class PinnedItem
 {
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
     public string Path { get; set; } = "";
     public bool IsSeparator { get; set; }

@@ -5,7 +5,8 @@
         Icon="Assets/HomeBar.png"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
         Topmost="True" Background="{StaticResource SurfaceBrush}"
-        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
+        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave">
   <Window.Resources>
     <Style x:Key="BarButton" TargetType="Button">
       <Setter Property="Width" Value="56"/>

@@ -18,13 +18,18 @@ public sealed class SettingsStore
         _path = Path.Combine(folder, "settings.json");
     }
 
-    public BarSettings Load()
+    public AppSettings Load()
     {
         try
         {
-            return File.Exists(_path)
-                ? JsonSerializer.Deserialize<BarSettings>(File.ReadAllText(_path), JsonOptions) ?? NewSettings()
-                : NewSettings();
+            if (!File.Exists(_path)) return NewSettings();
+            var json = File.ReadAllText(_path);
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.TryGetProperty("Bars", out _))
+                return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? NewSettings();
+
+            var legacy = JsonSerializer.Deserialize<BarSettings>(json, JsonOptions);
+            return legacy is null ? NewSettings() : new AppSettings { Bars = [legacy] };
         }
         catch
         {
@@ -32,18 +37,28 @@ public sealed class SettingsStore
         }
     }
 
-    public void Save(BarSettings settings) =>
-        File.WriteAllText(_path, JsonSerializer.Serialize(settings, JsonOptions));
+    public void Save(AppSettings settings)
+    {
+        var temp = $"{_path}.tmp";
+        var backup = $"{_path}.backup";
+        File.WriteAllText(temp, JsonSerializer.Serialize(settings, JsonOptions));
+        if (File.Exists(_path))
+            File.Copy(_path, backup, true);
+        File.Move(temp, _path, true);
+    }
 
-    public void Export(string path, BarSettings settings) =>
+    public void Export(string path, AppSettings settings) =>
         File.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
 
-    public BarSettings Import(string path) =>
-        JsonSerializer.Deserialize<BarSettings>(File.ReadAllText(path), JsonOptions)
+    public AppSettings Import(string path) =>
+        JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), JsonOptions)
         ?? throw new InvalidDataException("The selected file does not contain valid Home Bar settings.");
 
-    public static BarSettings NewSettings() => new()
+    public static AppSettings NewSettings() => new() { Bars = [NewBarSettings()] };
+
+    public static BarSettings NewBarSettings(string name = "Home") => new()
     {
+        Name = name,
         Items =
         [
             new() { Name = "Home", Path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) },

@@ -17,6 +17,8 @@ using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
 using Cursors = System.Windows.Input.Cursors;
 using DataFormats = System.Windows.DataFormats;
+using DataObject = System.Windows.DataObject;
+using DragDrop = System.Windows.DragDrop;
 using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
@@ -35,20 +37,32 @@ namespace HomeBar;
 
 public partial class MainWindow : Window
 {
-    private readonly SettingsStore _store = new();
+    private readonly SettingsStore _store;
     private BarSettings _settings;
     private AppBar? _appBar;
     private readonly DispatcherTimer _hideTimer = new();
     private readonly DispatcherTimer _protectionTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private DateTime _lastActivity = DateTime.Now;
     private Point _dragStart;
+    private Point _itemDragStart;
     private bool _dragArmed;
     private bool _dragging;
+    private bool _popupOpen;
+    private PinnedItem? _draggedItem;
+    private readonly Border _insertionMarker = new()
+    {
+        Background = new SolidColorBrush(Color.FromRgb(126, 91, 239)),
+        CornerRadius = new CornerRadius(2)
+    };
 
-    public MainWindow()
+    private App AppHost => (App)Application.Current;
+
+    public MainWindow(SettingsStore store, BarSettings settings)
     {
         InitializeComponent();
-        _settings = _store.Load();
+        _store = store;
+        _settings = settings;
+        Title = $"Home Bar — {_settings.Name}";
         _hideTimer.Tick += (_, _) => CollapseBar();
         _protectionTimer.Tick += (_, _) => CheckScreenProtection();
         _protectionTimer.Start();
@@ -82,11 +96,15 @@ public partial class MainWindow : Window
         {
             if (item.IsSeparator)
             {
-                ItemsPanel.Children.Add(new Border
+                var separator = new Border
                 {
                     Width = 1, Height = Math.Max(20, _settings.IconSize),
-                    Margin = new Thickness(10, 0, 10, 0), Background = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255))
-                });
+                    Margin = new Thickness(10, 0, 10, 0), Background = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255)),
+                    Tag = item, Cursor = _settings.Locked ? Cursors.Arrow : Cursors.Hand
+                };
+                separator.PreviewMouseLeftButtonDown += Item_PreviewMouseLeftButtonDown;
+                separator.PreviewMouseMove += Item_PreviewMouseMove;
+                ItemsPanel.Children.Add(separator);
                 continue;
             }
             var image = new Image { Width = 32, Height = 32, Stretch = Stretch.Uniform };
@@ -122,9 +140,12 @@ public partial class MainWindow : Window
                 Tag = item
             };
             button.Click += Item_Click;
+            button.PreviewMouseLeftButtonDown += Item_PreviewMouseLeftButtonDown;
+            button.PreviewMouseMove += Item_PreviewMouseMove;
 
             var menu = new ContextMenu();
             ApplyMenuColors(menu);
+            TrackPopup(menu);
             var open = new MenuItem { Header = "Open", Tag = item };
             open.Click += Item_Click;
             var remove = new MenuItem { Header = "Remove from Home Bar", Tag = item };
@@ -143,6 +164,11 @@ public partial class MainWindow : Window
     private static void Item_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is not PinnedItem item) return;
+        if (Directory.Exists(item.Path) && sender is Button button)
+        {
+            ((MainWindow)Window.GetWindow(button)).ShowFolderFlyout(button, item.Path);
+            return;
+        }
         try
         {
             Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true });
@@ -163,15 +189,31 @@ public partial class MainWindow : Window
 
     private void Window_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = !_settings.Locked && e.Data.GetDataPresent(DataFormats.FileDrop)
-            ? DragDropEffects.Link
+        var internalItem = e.Data.GetDataPresent("HomeBar.PinnedItem");
+        var files = e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = !_settings.Locked && (internalItem || files)
+            ? internalItem ? DragDropEffects.Move : DragDropEffects.Link
             : DragDropEffects.None;
+        if (e.Effects != DragDropEffects.None) ShowInsertionMarker(e.GetPosition(ItemsPanel));
         e.Handled = true;
     }
 
     private void Window_Drop(object sender, DragEventArgs e)
     {
         if (_settings.Locked) return;
+        var markerIndex = ItemsPanel.Children.IndexOf(_insertionMarker);
+        RemoveInsertionMarker();
+        if (e.Data.GetData("HomeBar.PinnedItem") is PinnedItem moved)
+        {
+            var source = AppHost.Settings.Bars.FirstOrDefault(bar => bar.Items.Any(x => x.Id == moved.Id));
+            source?.Items.RemoveAll(x => x.Id == moved.Id);
+            var index = _settings.ReverseOrder ? _settings.Items.Count - markerIndex : markerIndex;
+            _settings.Items.Insert(Math.Clamp(index, 0, _settings.Items.Count), moved);
+            AppHost.Save();
+            foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
+                window.RenderItems();
+            return;
+        }
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
         foreach (var path in paths.Where(File.Exists).Concat(paths.Where(Directory.Exists)))
         {
@@ -185,10 +227,57 @@ public partial class MainWindow : Window
         SaveAndRefresh();
     }
 
+    private void Window_DragLeave(object sender, DragEventArgs e) => RemoveInsertionMarker();
+
+    private void Item_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _itemDragStart = e.GetPosition(this);
+        _draggedItem = (sender as FrameworkElement)?.Tag as PinnedItem;
+    }
+
+    private void Item_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_settings.Locked || _draggedItem is null || e.LeftButton != MouseButtonState.Pressed) return;
+        var point = e.GetPosition(this);
+        if (Math.Abs(point.X - _itemDragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(point.Y - _itemDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        var data = new DataObject("HomeBar.PinnedItem", _draggedItem);
+        DragDrop.DoDragDrop((DependencyObject)sender, data, DragDropEffects.Move);
+        _draggedItem = null;
+        RemoveInsertionMarker();
+    }
+
+    private void ShowInsertionMarker(Point pointer)
+    {
+        RemoveInsertionMarker();
+        var vertical = _settings.Edge is "Left" or "Right";
+        var index = 0;
+        foreach (UIElement child in ItemsPanel.Children)
+        {
+            if (child is not FrameworkElement element) continue;
+            var position = element.TranslatePoint(new Point(), ItemsPanel);
+            var midpoint = vertical ? position.Y + element.ActualHeight / 2 : position.X + element.ActualWidth / 2;
+            var coordinate = vertical ? pointer.Y : pointer.X;
+            if (coordinate < midpoint) break;
+            index++;
+        }
+        _insertionMarker.Width = vertical ? Math.Max(24, _settings.IconSize) : 3;
+        _insertionMarker.Height = vertical ? 3 : Math.Max(24, _settings.IconSize);
+        _insertionMarker.Margin = vertical ? new Thickness(0, 3, 0, 3) : new Thickness(3, 0, 3, 0);
+        ItemsPanel.Children.Insert(Math.Clamp(index, 0, ItemsPanel.Children.Count), _insertionMarker);
+    }
+
+    private void RemoveInsertionMarker()
+    {
+        if (ItemsPanel.Children.Contains(_insertionMarker))
+            ItemsPanel.Children.Remove(_insertionMarker);
+    }
+
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu();
         ApplyMenuColors(menu);
+        TrackPopup(menu);
         var add = new MenuItem { Header = "New" };
         var addShortcut = new MenuItem { Header = "Shortcut or file…" };
         addShortcut.Click += (_, _) => AddFile();
@@ -239,6 +328,34 @@ public partial class MainWindow : Window
         };
         var settings = new MenuItem { Header = "Settings" };
         settings.Click += (_, _) => new SettingsWindow(_settings, ApplySettings) { Owner = this }.ShowDialog();
+        var bars = new MenuItem { Header = "Bars" };
+        var newBar = new MenuItem { Header = "Create another bar" };
+        newBar.Click += (_, _) => AppHost.CreateBar();
+        var deleteBar = new MenuItem
+        {
+            Header = "Delete this bar…",
+            IsEnabled = AppHost.Settings.Bars.Count > 1
+        };
+        deleteBar.Click += (_, _) =>
+        {
+            if (MessageBox.Show($"Delete the “{_settings.Name}” bar?", "Home Bar",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                AppHost.DeleteBar(this, _settings);
+        };
+        bars.Items.Add(newBar);
+        bars.Items.Add(deleteBar);
+        bars.Items.Add(new Separator());
+        foreach (var bar in AppHost.Settings.Bars)
+        {
+            var switchBar = new MenuItem
+            {
+                Header = bar.Name,
+                IsCheckable = true,
+                IsChecked = ReferenceEquals(bar, _settings),
+                IsEnabled = false
+            };
+            bars.Items.Add(switchBar);
+        }
         var ai = new MenuItem { Header = "AI tools", IsEnabled = _settings.AiLauncherEnabled };
         var askAi = new MenuItem { Header = "Ask AI…" };
         askAi.Click += (_, _) => ShowAiLauncher();
@@ -279,7 +396,7 @@ public partial class MainWindow : Window
         var checkUpdates = new MenuItem { Header = "Check for updates…" };
         checkUpdates.Click += async (_, _) => await CheckForUpdatesAsync(true);
         var close = new MenuItem { Header = "Close" };
-        close.Click += (_, _) => Close();
+        close.Click += (_, _) => AppHost.ExitAll();
         menu.Items.Add(add);
         menu.Items.Add(clear);
         menu.Items.Add(new Separator());
@@ -287,6 +404,7 @@ public partial class MainWindow : Window
         menu.Items.Add(position);
         menu.Items.Add(sort);
         menu.Items.Add(ai);
+        menu.Items.Add(bars);
         menu.Items.Add(settings);
         menu.Items.Add(shortcuts);
         menu.Items.Add(backup);
@@ -371,10 +489,10 @@ public partial class MainWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
             WindowsTheme.Apply(hwnd, _settings.Transparency, background, _settings.BarOpacity, !light);
-        _store.Save(_settings);
+        AppHost.Save();
         SyncStartupShortcut();
         RenderItems();
-        _appBar?.Register(_settings.Edge, _settings.Height);
+        _appBar?.Register(_settings.Edge, _settings.Height, _settings.MonitorDeviceName);
         RecordActivity();
     }
 
@@ -451,6 +569,7 @@ public partial class MainWindow : Window
             ["Top"] = Math.Abs(pointer.Y - screen.Top),
             ["Bottom"] = Math.Abs(screen.Bottom - pointer.Y)
         };
+        _settings.MonitorDeviceName = System.Windows.Forms.Screen.FromPoint(pointer).DeviceName;
         SetEdge(distances.MinBy(x => x.Value).Key);
         e.Handled = true;
     }
@@ -490,6 +609,60 @@ public partial class MainWindow : Window
         var textColor = ParseColor(_settings.TextColor, Colors.White);
         menu.Background = new SolidColorBrush(menuColor);
         menu.Foreground = new SolidColorBrush(textColor);
+    }
+
+    private void TrackPopup(ContextMenu menu)
+    {
+        menu.Opened += (_, _) =>
+        {
+            _popupOpen = true;
+            _hideTimer.Stop();
+            RevealBar();
+        };
+        menu.Closed += (_, _) =>
+        {
+            _popupOpen = false;
+            StartHideTimer();
+        };
+    }
+
+    private void ShowFolderFlyout(Button owner, string path)
+    {
+        var flyout = new ContextMenu();
+        ApplyMenuColors(flyout);
+        TrackPopup(flyout);
+        var openFolder = new MenuItem { Header = "Open folder", Tag = path };
+        openFolder.Click += (_, _) => Process.Start(
+            new ProcessStartInfo(path) { UseShellExecute = true });
+        flyout.Items.Add(openFolder);
+        flyout.Items.Add(new Separator());
+        try
+        {
+            foreach (var child in Directory.EnumerateFileSystemEntries(path)
+                         .OrderByDescending(Directory.Exists)
+                         .ThenBy(x => Path.GetFileName(x), StringComparer.CurrentCultureIgnoreCase)
+                         .Take(40))
+            {
+                var entry = new MenuItem
+                {
+                    Header = Path.GetFileName(child),
+                    Tag = child,
+                    ToolTip = child
+                };
+                entry.Click += (_, _) => Process.Start(
+                    new ProcessStartInfo((string)entry.Tag) { UseShellExecute = true });
+                flyout.Items.Add(entry);
+            }
+            if (flyout.Items.Count == 2)
+                flyout.Items.Add(new MenuItem { Header = "(Empty folder)", IsEnabled = false });
+        }
+        catch (Exception ex)
+        {
+            flyout.Items.Add(new MenuItem { Header = $"Folder unavailable: {ex.Message}", IsEnabled = false });
+        }
+        flyout.PlacementTarget = owner;
+        flyout.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        flyout.IsOpen = true;
     }
 
     private void RecordActivity()
@@ -587,7 +760,7 @@ public partial class MainWindow : Window
         if (picker.ShowDialog(this) != true) return;
         try
         {
-            _store.Export(picker.FileName, _settings);
+            _store.Export(picker.FileName, AppHost.Settings);
             MessageBox.Show("Home Bar settings were exported successfully.", "Home Bar");
         }
         catch (Exception ex)
@@ -606,8 +779,7 @@ public partial class MainWindow : Window
         if (picker.ShowDialog(this) != true) return;
         try
         {
-            _settings = _store.Import(picker.FileName);
-            ApplySettings();
+            AppHost.Import(_store.Import(picker.FileName));
             MessageBox.Show("Settings were imported and applied.", "Home Bar");
         }
         catch (Exception ex)
@@ -620,7 +792,10 @@ public partial class MainWindow : Window
     {
         if (MessageBox.Show("Restore all Home Bar settings and items to their defaults?",
                 "Home Bar", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-        _settings = SettingsStore.NewSettings();
+        var replacement = SettingsStore.NewBarSettings(_settings.Name);
+        replacement.Id = _settings.Id;
+        AppHost.ReplaceBar(_settings, replacement);
+        _settings = replacement;
         ApplySettings();
     }
 
@@ -653,7 +828,7 @@ public partial class MainWindow : Window
 
     private void StartHideTimer()
     {
-        if (!_settings.AutoHide) return;
+        if (!_settings.AutoHide || _popupOpen) return;
         _hideTimer.Interval = TimeSpan.FromMilliseconds(_settings.AutoHideDelay);
         _hideTimer.Start();
     }
@@ -661,19 +836,20 @@ public partial class MainWindow : Window
     private void CollapseBar()
     {
         _hideTimer.Stop();
-        if (!_settings.AutoHide || IsMouseOver) return;
-        _appBar?.Register(_settings.Edge, 3);
+        if (!_settings.AutoHide || IsMouseOver || _popupOpen) return;
+        _appBar?.Register(_settings.Edge, 3, _settings.MonitorDeviceName);
     }
 
     private void RevealBar()
     {
         _hideTimer.Stop();
-        if (_settings.AutoHide) _appBar?.Register(_settings.Edge, _settings.Height);
+        if (_settings.AutoHide)
+            _appBar?.Register(_settings.Edge, _settings.Height, _settings.MonitorDeviceName);
     }
 
     private void SaveAndRefresh()
     {
-        _store.Save(_settings);
+        AppHost.Save();
         RenderItems();
     }
 }

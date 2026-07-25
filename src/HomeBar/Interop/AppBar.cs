@@ -19,7 +19,7 @@ internal sealed class AppBar : IDisposable
 
     public AppBar(Window window) => _window = window;
 
-    public void Register(string edge, int logicalHeight)
+    public void Register(string edge, int logicalHeight, string monitorDeviceName = "")
     {
         var hwnd = new WindowInteropHelper(_window).Handle;
         var data = NewData(hwnd);
@@ -29,8 +29,11 @@ internal sealed class AppBar : IDisposable
             _registered = true;
         }
 
-        var screenWidth = GetSystemMetrics(0);
-        var screenHeight = GetSystemMetrics(1);
+        var screen = System.Windows.Forms.Screen.AllScreens.FirstOrDefault(x =>
+                         string.Equals(x.DeviceName, monitorDeviceName, StringComparison.OrdinalIgnoreCase))
+                     ?? System.Windows.Forms.Screen.PrimaryScreen
+                     ?? System.Windows.Forms.Screen.AllScreens[0];
+        var bounds = screen.Bounds;
         var dpi = GetDpiForWindow(hwnd);
         var thickness = (int)Math.Round(logicalHeight * dpi / 96d);
         var isBottom = edge.Equals("Bottom", StringComparison.OrdinalIgnoreCase);
@@ -38,10 +41,10 @@ internal sealed class AppBar : IDisposable
         var isRight = edge.Equals("Right", StringComparison.OrdinalIgnoreCase);
 
         data.uEdge = (uint)(isLeft ? AbeLeft : isRight ? AbeRight : isBottom ? AbeBottom : AbeTop);
-        data.rc.left = isRight ? screenWidth - thickness : 0;
-        data.rc.right = isLeft ? thickness : screenWidth;
-        data.rc.top = isBottom ? screenHeight - thickness : 0;
-        data.rc.bottom = isBottom ? screenHeight : isLeft || isRight ? screenHeight : thickness;
+        data.rc.left = isRight ? bounds.Right - thickness : bounds.Left;
+        data.rc.right = isLeft ? bounds.Left + thickness : bounds.Right;
+        data.rc.top = isBottom ? bounds.Bottom - thickness : bounds.Top;
+        data.rc.bottom = isBottom ? bounds.Bottom : isLeft || isRight ? bounds.Bottom : bounds.Top + thickness;
         SHAppBarMessage(AbmQueryPos, ref data);
 
         if (isLeft)
