@@ -4,51 +4,102 @@ Home Bar is a modern desktop shortcut bar for Windows 11. It is inspired by
 [Linkbar](https://github.com/ATGH15102AFMLD/Linkbar), but uses a new .NET 8/WPF
 codebase designed for current Windows displays and desktop behavior.
 
-## Home Bar 1.0
+## Home Bar 1.0.1
 
-- Native top or bottom desktop app bar that reserves screen space
-- Windows 11 dark backdrop and rounded interaction surfaces
-- Per-monitor V2 high-DPI support
-- Drag files, applications, shortcuts, or folders onto the bar to pin them
-- Click to launch; right-click to remove
-- Persistent per-user configuration
-- Framework-dependent single-file x64 publishing
-- Windows 11 menu with New, clear, lock, sort, settings, and close actions
-- Settings pages for panel layout, items, auto-hide, additional options, and app information
-- Configurable icon size, spacing, labels, tooltips, alignment, ordering, theme, and always-on-top
-- Add files or folders through a picker and insert visual separators
-- Opaque, transparent, and glass bar modes with saved opacity
-- Custom background, menu, and text colours using hex colour values
-- Optional OLED/LED protection that dims the complete bar after inactivity
-- Branded application icon and one-click Desktop or Start-menu shortcut creation
-- Mouse-drag repositioning with snap-to-edge docking on the top, bottom, left, or right
-- Automatic horizontal or vertical item layout based on the docked edge
-- AI Launcher for ChatGPT, Copilot, Gemini, Claude, Perplexity, or a custom provider
-- Private shortcut library: imported `.lnk` and `.url` files are copied into Home Bar,
-  so the original Desktop shortcut can be deleted without breaking the bar item
-- One-click updates: Home Bar downloads the installer from the latest GitHub release,
-  verifies its published SHA-256 digest when available, installs it, and restarts
-- Optional reusable AI prompt prefix and explicit clipboard-to-AI workflow
-- Start-with-Windows control plus settings export, import, reset, and recovery access
-- Multiple named bars with independent monitor, edge, appearance, and items
-- Cross-bar drag reordering with insertion markers
-- Folder flyouts that cooperate with auto-hide
-- Startup delay and optional crash recovery
-- Animated auto-hide with configurable reveal strip and reduced-motion support
-- Adaptive OLED protection with pixel shifting and static-element hiding
-- Native cached Windows shell icons
-- Global `Ctrl+Alt+Space` search, `Ctrl+F`, and `Alt+1` through `Alt+9` launching
-- High-contrast, touch-size, screen-reader, and keyboard accessibility
-- Atomic settings, automatic backup recovery, diagnostics, restart, and position repair
-- Unsigned Windows installer, uninstall support, portable package, and GitHub update checks
+Home Bar 1.0.1 is the current public release. It fixes the self-contained Windows
+package, adds a private shortcut library, and introduces one-click installation
+of future updates.
 
-## Build
+### Download
+
+- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.1/HomeBar-Setup-1.0.1.exe)
+- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.1/HomeBar-1.0.1-portable.zip)
+- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.1)
+
+The installer is currently unsigned, so Windows may show a security warning.
+The release downloads include SHA-256 digests published by GitHub.
+
+### Main features
+
+- Native desktop app bar that reserves screen space
+- Top, bottom, left, or right screen-edge positioning
+- Multiple independent bars and full multi-monitor selection
+- Mouse-drag repositioning with snap-to-edge docking
+- Automatic horizontal or vertical layout based on the screen edge
+- Windows 11 dark, light, and system themes
+- Opaque, transparent, and glass modes with saved opacity
+- Colour pickers for the bar background, menus, and text
+- Configurable icon size, spacing, labels, tooltips, alignment, and ordering
+- Drag-and-drop pinning, reordering, insertion markers, and cross-bar movement
+- Folder flyout menus that cooperate with auto-hide
+- Private storage for imported `.lnk` and `.url` shortcuts
+- Cached native Windows icons for files, folders, and shortcuts
+- Start-with-Windows, delayed startup, and crash recovery controls
+- Animated auto-hide, configurable reveal strip, and reduced-motion support
+- OLED/LED protection with dimming, pixel shifting, and static-element hiding
+- Global `Ctrl+Alt+Space` search and `Alt+1` through `Alt+9` launching
+- Screen-reader labels, high contrast, touch sizing, and keyboard navigation
+- AI launcher for ChatGPT, Copilot, Gemini, Claude, Perplexity, or a custom provider
+- Settings export/import, automatic backups, diagnostics, and position recovery
+- One-click GitHub updates with published SHA-256 digest verification
+- Unsigned Windows installer, uninstall support, and portable package
+
+## Install
+
+Download and run `HomeBar-Setup-1.0.1.exe`. The installer registers Home Bar in
+the Start menu and Windows installed-apps list and provides normal uninstall
+support.
+
+For a no-install version, extract the portable ZIP and run `HomeBar.exe`.
+
+## Use
+
+Run Home Bar, then drag applications, shortcuts, files, or folders onto the bar.
+Use the three-dot menu or drag handle to move it to the top, bottom, left, or
+right edge of any connected monitor.
+
+Settings are stored in:
+
+```text
+%LOCALAPPDATA%\HomeBar\settings.json
+```
+
+### Keeping the desktop uncluttered
+
+When a `.lnk` or `.url` shortcut is added, Home Bar copies it into:
+
+```text
+%LOCALAPPDATA%\HomeBar\Shortcuts
+```
+
+The original Desktop shortcut can then be deleted without breaking its Home Bar
+item. Select **Menu → Backup and recovery → Open shortcut library** to open the
+managed folder. Shortcuts created with older releases should be removed and
+added again once so Home Bar can import them.
+
+### Automatic updates
+
+Select **Menu → Check for updates**. When a newer GitHub release is available,
+Home Bar can download the installer, verify its published SHA-256 digest when
+available, close, install the update, and restart automatically.
+
+Version 1.0.1 must be installed once using the installer above. Automatic
+installation applies to releases after 1.0.1.
+
+### AI launcher
+
+The AI launcher opens ChatGPT, Microsoft Copilot, Google Gemini, Claude,
+Perplexity, or a configured custom provider in the default browser. Home Bar
+does not host an AI model or require an API key. The prompt is copied to the
+clipboard as a fallback and is sent only when **Open in AI** is selected.
+
+## Build from source
 
 Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), then:
 
 ```powershell
 dotnet build HomeBar.sln
-dotnet publish src/HomeBar/HomeBar.csproj -c Release
+dotnet publish src/HomeBar/HomeBar.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
 The published application will be under:
@@ -57,17 +108,8 @@ The published application will be under:
 src/HomeBar/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
 ```
 
-## Use
-
-Run `HomeBar.exe`, then drag apps, shortcuts, files, or folders onto the bar.
-Use the three-dot menu to move it between the top and bottom of the desktop.
-Settings are stored in `%LOCALAPPDATA%\HomeBar\settings.json`.
-
-## Direction
-
-The next milestones are multi-monitor selection, reorder by dragging, folder
-flyouts, jump-list integration, startup registration, localization, ARM64
-publishing, and an MSIX installer.
+The GitHub release workflow builds the installer and portable ZIP when a
+version tag such as `v1.0.1` is pushed.
 
 ## Relationship to Linkbar
 
