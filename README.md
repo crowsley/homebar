@@ -111,6 +111,14 @@ src/HomeBar/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
 The GitHub release workflow builds the installer and portable ZIP when a
 version tag such as `v1.0.1` is pushed.
 
+## Community and testing
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a change.
+- Follow the [public testing checklist](docs/TESTING.md) when testing a build.
+- Use the [issue form](https://github.com/crowsley/homebar/issues/new/choose) to report a bug or request a feature.
+- Report vulnerabilities privately according to [SECURITY.md](SECURITY.md).
+- Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Relationship to Linkbar
 
 This repository is a clean implementation, not a source-code fork. Linkbar was

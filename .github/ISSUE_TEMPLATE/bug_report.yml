@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a reproducible problem with Home Bar
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing Home Bar. Do not include passwords, private documents, API keys, or other sensitive data.
+  - type: input
+    id: version
+    attributes:
+      label: Home Bar version
+      description: Open Settings → About to find the version.
+      placeholder: "1.0.1"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2, build 26100"
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Installation type
+      options:
+        - Windows installer
+        - Portable ZIP
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain the visible problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: displays
+    attributes:
+      label: Display configuration
+      description: Include monitor count, resolutions, scaling percentages, and the Home Bar edge.
+      placeholder: "Two monitors; 2560×1440 at 125% and 1920×1080 at 100%; bar on top edge of monitor 1"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots and diagnostics
+      description: Drag screenshots here. You can export diagnostics from Home Bar, but check the archive before attaching it.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed private or sensitive information from this report.
+          required: true
