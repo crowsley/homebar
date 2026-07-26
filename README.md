@@ -24,6 +24,10 @@ codebase designed for current Windows displays and desktop behavior.
 - Mouse-drag repositioning with snap-to-edge docking on the top, bottom, left, or right
 - Automatic horizontal or vertical item layout based on the docked edge
 - AI Launcher for ChatGPT, Copilot, Gemini, Claude, Perplexity, or a custom provider
+- Private shortcut library: imported `.lnk` and `.url` files are copied into Home Bar,
+  so the original Desktop shortcut can be deleted without breaking the bar item
+- One-click updates: Home Bar downloads the installer from the latest GitHub release,
+  verifies its published SHA-256 digest when available, installs it, and restarts
 - Optional reusable AI prompt prefix and explicit clipboard-to-AI workflow
 - Start-with-Windows control plus settings export, import, reset, and recovery access
 - Multiple named bars with independent monitor, edge, appearance, and items

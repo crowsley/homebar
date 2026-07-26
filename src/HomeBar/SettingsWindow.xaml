@@ -238,7 +238,7 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <TextBlock Text="Home Bar" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-          <TextBlock Text="Version 1.0.0" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
+          <TextBlock Text="Version 1.0.1" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
           <TextBlock Text="A modern Windows 11 desktop shortcut bar inspired by Linkbar."
                      TextAlignment="Center" TextWrapping="Wrap" Width="330" Margin="0,18"/>
           <TextBlock Text="MIT licensed" HorizontalAlignment="Center" Foreground="#6750A4"/>

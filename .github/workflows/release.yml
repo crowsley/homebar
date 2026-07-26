@@ -33,7 +33,7 @@ jobs:
         run: dotnet build HomeBar.sln -c Release
 
       - name: Publish single-file application
-        run: dotnet publish src/HomeBar/HomeBar.csproj -c Release -p:Version=${{ steps.version.outputs.value }} -o artifacts/release
+        run: dotnet publish src/HomeBar/HomeBar.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:Version=${{ steps.version.outputs.value }} -o artifacts/release
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
