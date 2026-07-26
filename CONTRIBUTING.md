@@ -36,6 +36,10 @@ dotnet publish src/HomeBar/HomeBar.csproj -c Release -r win-x64 --self-contained
 5. Run the build and the relevant items in [the testing checklist](docs/TESTING.md).
 6. Open a pull request and complete its checklist.
 
+Release maintainers must also follow the
+[Windows signing and safety guide](SIGNING.md). Never commit private keys,
+certificate files, signing passwords, or cloud-signing credentials.
+
 ## Pull-request expectations
 
 - Explain the problem and the user impact.
