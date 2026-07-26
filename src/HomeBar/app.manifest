@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="1.0.4.0" name="HomeBar.app"/>
+  <assemblyIdentity version="1.0.5.0" name="HomeBar.app"/>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
       <supportedOS Id="{4f476546-937d-4fbe-81c0-17b6a3c04e4e}"/>
