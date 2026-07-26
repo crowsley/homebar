@@ -48,9 +48,9 @@ public partial class AiLauncherWindow : Window
         var template = provider switch
         {
             "ChatGPT" => "https://chatgpt.com/?q={query}",
-            "Microsoft Copilot" => "https://copilot.microsoft.com/?q={query}",
-            "Google Gemini" => "https://gemini.google.com/app?q={query}",
-            "Claude" => "https://claude.ai/new?q={query}",
+            "Microsoft Copilot" => "https://copilot.microsoft.com/",
+            "Google Gemini" => "https://gemini.google.com/app",
+            "Claude" => "https://claude.ai/new",
             "Perplexity" => "https://www.perplexity.ai/search?q={query}",
             _ => _settings.CustomAiUrl
         };
@@ -61,7 +61,18 @@ public partial class AiLauncherWindow : Window
         }
 
         Clipboard.SetText(prompt);
-        var url = template.Contains("{query}", StringComparison.OrdinalIgnoreCase)
+        var supportsPromptLinks = template.Contains("{query}", StringComparison.OrdinalIgnoreCase);
+        if (!supportsPromptLinks)
+        {
+            MessageBox.Show(
+                $"Your prompt has been copied.\n\n{provider} does not accept prompts in its web address. " +
+                "Home Bar will open the correct chat page; press Ctrl+V there, then send.",
+                "Home Bar",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+        var url = supportsPromptLinks
             ? template.Replace("{query}", encoded, StringComparison.OrdinalIgnoreCase)
             : template;
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });

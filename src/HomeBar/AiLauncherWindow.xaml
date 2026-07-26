@@ -20,6 +20,8 @@
       <StackPanel>
         <TextBlock Text="Ask AI" FontSize="24" FontWeight="SemiBold"/>
         <TextBlock Text="Choose a provider and write your request" Foreground="#666"/>
+        <TextBlock Text="Some providers open with your prompt copied, ready to paste."
+                   Foreground="#666" FontSize="12"/>
       </StackPanel>
     </StackPanel>
     <ComboBox x:Name="ProviderBox" Grid.Row="1" Margin="0,18,0,10" Height="36">
