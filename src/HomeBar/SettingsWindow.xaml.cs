@@ -45,6 +45,7 @@ public partial class SettingsWindow : Window
         MarginBox.Text = settings.HorizontalMargin.ToString();
         LabelsBox.IsChecked = settings.ShowLabels;
         TooltipsBox.IsChecked = settings.ShowTooltips;
+        KeepIconColorsBox.IsChecked = settings.KeepIconColors;
         LockedBox.IsChecked = settings.Locked;
         AutoHideBox.IsChecked = settings.AutoHide;
         AutoHideDelayBox.Text = settings.AutoHideDelay.ToString();
@@ -96,6 +97,7 @@ public partial class SettingsWindow : Window
                 MarginBox.Text = defaults.HorizontalMargin.ToString();
                 LabelsBox.IsChecked = defaults.ShowLabels;
                 TooltipsBox.IsChecked = defaults.ShowTooltips;
+                KeepIconColorsBox.IsChecked = defaults.KeepIconColors;
                 LockedBox.IsChecked = defaults.Locked;
                 break;
             case 2:
@@ -153,6 +155,7 @@ public partial class SettingsWindow : Window
         _settings.HorizontalMargin = Number(MarginBox, 0, 30, 3);
         _settings.ShowLabels = LabelsBox.IsChecked == true;
         _settings.ShowTooltips = TooltipsBox.IsChecked == true;
+        _settings.KeepIconColors = KeepIconColorsBox.IsChecked == true;
         _settings.Locked = LockedBox.IsChecked == true;
         _settings.AutoHide = AutoHideBox.IsChecked == true;
         _settings.AutoHideDelay = Number(AutoHideDelayBox, 100, 10000, 800);

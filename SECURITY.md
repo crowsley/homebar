@@ -6,8 +6,8 @@ Security fixes are provided for the latest published Home Bar release.
 
 | Version | Supported |
 | --- | --- |
-| 1.0.1 | Yes |
-| 1.0.0 and earlier | No |
+| 1.0.2 | Yes |
+| 1.0.1 and earlier | No |
 
 ## Reporting a vulnerability
 

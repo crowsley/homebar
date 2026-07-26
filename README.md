@@ -4,17 +4,16 @@ Home Bar is a modern desktop shortcut bar for Windows 11. It is inspired by
 [Linkbar](https://github.com/ATGH15102AFMLD/Linkbar), but uses a new .NET 8/WPF
 codebase designed for current Windows displays and desktop behavior.
 
-## Home Bar 1.0.1
+## Home Bar 1.0.2
 
-Home Bar 1.0.1 is the current public release. It fixes the self-contained Windows
-package, adds a private shortcut library, and introduces one-click installation
-of future updates.
+Home Bar 1.0.2 is the current public release. It keeps pinned icons at their
+original colour while transparent bars use inactivity dimming.
 
 ### Download
 
-- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.1/HomeBar-Setup-1.0.1.exe)
-- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.1/HomeBar-1.0.1-portable.zip)
-- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.1)
+- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.2/HomeBar-Setup-1.0.2.exe)
+- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.2/HomeBar-1.0.2-portable.zip)
+- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.2)
 
 The installer is currently unsigned, so Windows may show a security warning.
 The release downloads include SHA-256 digests published by GitHub.
@@ -46,7 +45,7 @@ The release downloads include SHA-256 digests published by GitHub.
 
 ## Install
 
-Download and run `HomeBar-Setup-1.0.1.exe`. The installer registers Home Bar in
+Download and run `HomeBar-Setup-1.0.2.exe`. The installer registers Home Bar in
 the Start menu and Windows installed-apps list and provides normal uninstall
 support.
 
@@ -83,8 +82,7 @@ Select **Menu → Check for updates**. When a newer GitHub release is available,
 Home Bar can download the installer, verify its published SHA-256 digest when
 available, close, install the update, and restart automatically.
 
-Version 1.0.1 must be installed once using the installer above. Automatic
-installation applies to releases after 1.0.1.
+Version 1.0.1 or later can install this update from **Check for updates**.
 
 ### AI launcher
 
@@ -109,7 +107,7 @@ src/HomeBar/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
 ```
 
 The GitHub release workflow builds the installer and portable ZIP when a
-version tag such as `v1.0.1` is pushed.
+version tag such as `v1.0.2` is pushed.
 
 ## Community and testing
 

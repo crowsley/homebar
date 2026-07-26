@@ -117,7 +117,7 @@
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
               <Grid.RowDefinitions>
                 <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
-                <RowDefinition Height="42"/><RowDefinition Height="42"/>
+                <RowDefinition Height="42"/><RowDefinition Height="42"/><RowDefinition Height="42"/>
               </Grid.RowDefinitions>
               <TextBlock Text="Icon size" VerticalAlignment="Center"/>
               <TextBox x:Name="IconSizeBox" Grid.Column="1"/>
@@ -125,7 +125,9 @@
               <TextBox x:Name="MarginBox" Grid.Row="1" Grid.Column="1"/>
               <CheckBox x:Name="LabelsBox" Grid.Row="2" Grid.ColumnSpan="2" Content="Show item names" VerticalAlignment="Center"/>
               <CheckBox x:Name="TooltipsBox" Grid.Row="3" Grid.ColumnSpan="2" Content="Show tooltips" VerticalAlignment="Center"/>
-              <CheckBox x:Name="LockedBox" Grid.Row="4" Grid.ColumnSpan="2" Content="Lock item editing" VerticalAlignment="Center"/>
+              <CheckBox x:Name="KeepIconColorsBox" Grid.Row="4" Grid.ColumnSpan="2"
+                        Content="Keep original icon colours when the bar dims" VerticalAlignment="Center"/>
+              <CheckBox x:Name="LockedBox" Grid.Row="5" Grid.ColumnSpan="2" Content="Lock item editing" VerticalAlignment="Center"/>
             </Grid>
           </GroupBox>
           <TextBlock Text="Drag items directly onto Home Bar to add them. Right-click an item to open or remove it."
@@ -238,7 +240,7 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <TextBlock Text="Home Bar" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-          <TextBlock Text="Version 1.0.1" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
+          <TextBlock Text="Version 1.0.2" Foreground="#666" HorizontalAlignment="Center" Margin="0,4"/>
           <TextBlock Text="A modern Windows 11 desktop shortcut bar inspired by Linkbar."
                      TextAlignment="Center" TextWrapping="Wrap" Width="330" Margin="0,18"/>
           <TextBlock Text="MIT licensed" HorizontalAlignment="Center" Foreground="#6750A4"/>
