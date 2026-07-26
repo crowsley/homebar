@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 [Setup]
@@ -45,4 +45,4 @@ Name: "{autodesktop}\Home Bar"; Filename: "{app}\HomeBar.exe"; Tasks: desktopico
 Name: "{userstartup}\Home Bar"; Filename: "{app}\HomeBar.exe"; Tasks: startup
 
 [Run]
-Filename: "{app}\HomeBar.exe"; Description: "Launch Home Bar"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\HomeBar.exe"; Description: "Launch Home Bar"; Flags: nowait postinstall

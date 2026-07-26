@@ -233,11 +233,12 @@ public partial class MainWindow : Window
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
         foreach (var path in paths.Where(File.Exists).Concat(paths.Where(Directory.Exists)))
         {
-            if (_settings.Items.Any(x => string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase))) continue;
+            var storedPath = ShortcutLibrary.ImportIfShortcut(path);
+            if (_settings.Items.Any(x => string.Equals(x.Path, storedPath, StringComparison.OrdinalIgnoreCase))) continue;
             _settings.Items.Add(new PinnedItem
             {
                 Name = Directory.Exists(path) ? new DirectoryInfo(path).Name : Path.GetFileNameWithoutExtension(path),
-                Path = path
+                Path = storedPath
             });
         }
         SaveAndRefresh();
@@ -402,12 +403,19 @@ public partial class MainWindow : Window
         dataFolder.Click += (_, _) => Process.Start(new ProcessStartInfo(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HomeBar"))
             { UseShellExecute = true });
+        var shortcutLibrary = new MenuItem { Header = "Open shortcut library" };
+        shortcutLibrary.Click += (_, _) =>
+        {
+            Directory.CreateDirectory(ShortcutLibrary.Folder);
+            Process.Start(new ProcessStartInfo(ShortcutLibrary.Folder) { UseShellExecute = true });
+        };
         var reset = new MenuItem { Header = "Restore default settings…" };
         reset.Click += (_, _) => ResetSettings();
         backup.Items.Add(export);
         backup.Items.Add(import);
         backup.Items.Add(new Separator());
         backup.Items.Add(dataFolder);
+        backup.Items.Add(shortcutLibrary);
         backup.Items.Add(reset);
         var diagnostics = new MenuItem { Header = "Diagnostics and recovery" };
         var openLogs = new MenuItem { Header = "Open diagnostic logs" };
@@ -470,11 +478,12 @@ public partial class MainWindow : Window
 
     private void AddPath(string path)
     {
-        if (_settings.Items.Any(x => string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase))) return;
+        var storedPath = ShortcutLibrary.ImportIfShortcut(path);
+        if (_settings.Items.Any(x => string.Equals(x.Path, storedPath, StringComparison.OrdinalIgnoreCase))) return;
         _settings.Items.Add(new PinnedItem
         {
             Name = Directory.Exists(path) ? new DirectoryInfo(path).Name : Path.GetFileNameWithoutExtension(path),
-            Path = path
+            Path = storedPath
         });
         SaveAndRefresh();
     }
@@ -917,10 +926,19 @@ public partial class MainWindow : Window
             if (update is not null && update.Version > AppVersion.Current)
             {
                 if (MessageBox.Show(
-                        $"Home Bar {update.Version} is available.\n\nOpen the download page?",
+                        $"Home Bar {update.Version} is available.\n\nDownload and install it now? " +
+                        "Home Bar will close and restart automatically.",
                         "Home Bar update", MessageBoxButton.YesNo, MessageBoxImage.Information)
                     == MessageBoxResult.Yes)
-                    Process.Start(new ProcessStartInfo(update.PageUrl) { UseShellExecute = true });
+                {
+                    var installer = await UpdateService.DownloadInstallerAsync(update);
+                    Process.Start(new ProcessStartInfo(installer)
+                    {
+                        UseShellExecute = true,
+                        Arguments = "/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS"
+                    });
+                    AppHost.ExitAll();
+                }
             }
             else if (showCurrent)
             {
