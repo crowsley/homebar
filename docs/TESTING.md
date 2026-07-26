@@ -71,6 +71,8 @@ type, and Home Bar version with the results.
 ## AI launcher
 
 - [ ] Each listed provider opens in the default browser.
+- [ ] ChatGPT and Perplexity receive the prompt through their supported web links.
+- [ ] Copilot, Gemini, and Claude open their chat page and explain that the copied prompt must be pasted.
 - [ ] **Use clipboard** imports text only when selected.
 - [ ] The prompt is copied as a fallback when **Open in AI** is selected.
 - [ ] Prompt prefixes are added once and persist correctly.

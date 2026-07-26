@@ -4,16 +4,17 @@ Home Bar is a modern desktop shortcut bar for Windows 11. It is inspired by
 [Linkbar](https://github.com/ATGH15102AFMLD/Linkbar), but uses a new .NET 8/WPF
 codebase designed for current Windows displays and desktop behavior.
 
-## Home Bar 1.0.3
+## Home Bar 1.0.4
 
-Home Bar 1.0.3 is the current public release. It separates transparent bar
-opacity from foreground icon rendering so opacity changes preserve icon colours.
+Home Bar 1.0.4 is the current public release. It fixes AI-provider launching:
+providers that support prompt links receive the request directly, while the
+others open the correct chat page with the prompt copied and clear paste guidance.
 
 ### Download
 
-- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.3/HomeBar-Setup-1.0.3.exe)
-- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.3/HomeBar-1.0.3-portable.zip)
-- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.3)
+- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.4/HomeBar-Setup-1.0.4.exe)
+- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.4/HomeBar-1.0.4-portable.zip)
+- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.4)
 
 The installer is currently unsigned, so Windows may show a security warning.
 The release downloads include SHA-256 digests published by GitHub.
@@ -45,7 +46,7 @@ The release downloads include SHA-256 digests published by GitHub.
 
 ## Install
 
-Download and run `HomeBar-Setup-1.0.3.exe`. The installer registers Home Bar in
+Download and run `HomeBar-Setup-1.0.4.exe`. The installer registers Home Bar in
 the Start menu and Windows installed-apps list and provides normal uninstall
 support.
 
@@ -87,9 +88,11 @@ Version 1.0.1 or later can install this update from **Check for updates**.
 ### AI launcher
 
 The AI launcher opens ChatGPT, Microsoft Copilot, Google Gemini, Claude,
-Perplexity, or a configured custom provider in the default browser. Home Bar
-does not host an AI model or require an API key. The prompt is copied to the
-clipboard as a fallback and is sent only when **Open in AI** is selected.
+Perplexity, or a configured custom provider in the default browser. ChatGPT,
+Perplexity, and custom providers using `{query}` can receive the prompt in the
+link. Copilot, Gemini, Claude, and custom providers without `{query}` open the
+correct chat page with the prompt copied; press `Ctrl+V`, then send. Home Bar
+does not host an AI model or require an API key.
 
 ## Build from source
 
@@ -107,7 +110,7 @@ src/HomeBar/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
 ```
 
 The GitHub release workflow builds the installer and portable ZIP when a
-version tag such as `v1.0.3` is pushed.
+version tag such as `v1.0.4` is pushed.
 
 ## Community and testing
 
