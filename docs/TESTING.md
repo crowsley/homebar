@@ -44,6 +44,7 @@ type, and Home Bar version with the results.
 
 - [ ] Light, dark, and system themes apply to the complete bar and all menu levels.
 - [ ] Opaque, transparent, and glass modes visibly differ and persist after restart.
+- [ ] Changing transparent or glass opacity does not fade or recolour pinned icons.
 - [ ] Background, menu, and text colour pickers update all applicable surfaces.
 - [ ] Labels, tooltips, icon size, spacing, alignment, and reverse order work.
 - [ ] High-contrast mode keeps text and controls readable.

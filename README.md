@@ -4,16 +4,16 @@ Home Bar is a modern desktop shortcut bar for Windows 11. It is inspired by
 [Linkbar](https://github.com/ATGH15102AFMLD/Linkbar), but uses a new .NET 8/WPF
 codebase designed for current Windows displays and desktop behavior.
 
-## Home Bar 1.0.2
+## Home Bar 1.0.3
 
-Home Bar 1.0.2 is the current public release. It keeps pinned icons at their
-original colour while transparent bars use inactivity dimming.
+Home Bar 1.0.3 is the current public release. It separates transparent bar
+opacity from foreground icon rendering so opacity changes preserve icon colours.
 
 ### Download
 
-- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.2/HomeBar-Setup-1.0.2.exe)
-- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.2/HomeBar-1.0.2-portable.zip)
-- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.2)
+- [Download the Windows installer](https://github.com/crowsley/homebar/releases/download/v1.0.3/HomeBar-Setup-1.0.3.exe)
+- [Download the portable ZIP](https://github.com/crowsley/homebar/releases/download/v1.0.3/HomeBar-1.0.3-portable.zip)
+- [View the release notes](https://github.com/crowsley/homebar/releases/tag/v1.0.3)
 
 The installer is currently unsigned, so Windows may show a security warning.
 The release downloads include SHA-256 digests published by GitHub.
@@ -45,7 +45,7 @@ The release downloads include SHA-256 digests published by GitHub.
 
 ## Install
 
-Download and run `HomeBar-Setup-1.0.2.exe`. The installer registers Home Bar in
+Download and run `HomeBar-Setup-1.0.3.exe`. The installer registers Home Bar in
 the Start menu and Windows installed-apps list and provides normal uninstall
 support.
 
@@ -107,7 +107,7 @@ src/HomeBar/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
 ```
 
 The GitHub release workflow builds the installer and portable ZIP when a
-version tag such as `v1.0.2` is pushed.
+version tag such as `v1.0.3` is pushed.
 
 ## Community and testing
 

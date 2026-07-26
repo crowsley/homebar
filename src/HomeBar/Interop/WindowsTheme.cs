@@ -1,37 +1,29 @@
 using System.Runtime.InteropServices;
-using System.Windows.Media;
-using Color = System.Windows.Media.Color;
-
 namespace HomeBar.Interop;
 
 internal static class WindowsTheme
 {
     private const int AccentDisabled = 0;
-    private const int AccentTransparentGradient = 2;
-    private const int AccentAcrylicBlurBehind = 4;
     private const int WcaAccentPolicy = 19;
+    private const int DwmwaSystemBackdropType = 38;
 
-    public static void Apply(IntPtr hwnd, string mode, Color color, int opacity, bool dark)
+    public static void Apply(IntPtr hwnd, string mode, bool dark)
     {
         var darkMode = dark ? 1 : 0;
         DwmSetWindowAttribute(hwnd, 20, ref darkMode, sizeof(int));
         var cornerPreference = 1;
         DwmSetWindowAttribute(hwnd, 33, ref cornerPreference, sizeof(int));
 
-        var accent = new AccentPolicy
-        {
-            AccentState = mode switch
-            {
-                "Transparent" => AccentTransparentGradient,
-                "Glass" => AccentAcrylicBlurBehind,
-                _ => AccentDisabled
-            },
-            AccentFlags = mode == "Glass" ? 2 : 0,
-            GradientColor = ToAbgr(color, mode == "Glass"
-                ? Math.Clamp(opacity * 2, 40, 210)
-                : Math.Clamp((int)Math.Round(opacity * 2.55), 1, 254))
-        };
+        DisableLegacyAccent(hwnd);
+        var backdrop = mode == "Glass" ? 3 : 1;
+        DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int));
+        var margins = mode == "Opaque" ? new Margins() : new Margins(-1);
+        DwmExtendFrameIntoClientArea(hwnd, ref margins);
+    }
 
+    private static void DisableLegacyAccent(IntPtr hwnd)
+    {
+        var accent = new AccentPolicy { AccentState = AccentDisabled };
         var size = Marshal.SizeOf<AccentPolicy>();
         var pointer = Marshal.AllocHGlobal(size);
         try
@@ -51,8 +43,12 @@ internal static class WindowsTheme
         }
     }
 
-    private static uint ToAbgr(Color color, int alpha) =>
-        ((uint)alpha << 24) | ((uint)color.B << 16) | ((uint)color.G << 8) | color.R;
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Margins
+    {
+        public int Left, Right, Top, Bottom;
+        public Margins(int value) => Left = Right = Top = Bottom = value;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct AccentPolicy
@@ -73,6 +69,9 @@ internal static class WindowsTheme
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins margins);
 
     [DllImport("user32.dll")]
     private static extern int SetWindowCompositionAttribute(

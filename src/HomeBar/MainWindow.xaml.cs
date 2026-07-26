@@ -13,7 +13,6 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using Application = System.Windows.Application;
 using Brush = System.Windows.Media.Brush;
-using Brushes = System.Windows.Media.Brushes;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
 using Color = System.Windows.Media.Color;
@@ -530,13 +529,19 @@ public partial class MainWindow : Window
         var background = SystemParameters.HighContrast
             ? SystemColors.WindowColor
             : ParseColor(_settings.BackgroundColor, fallback);
-        Background = _settings.Transparency == "Opaque"
-            ? new SolidColorBrush(Color.FromRgb(background.R, background.G, background.B))
-            : Brushes.Transparent;
+        Background = new SolidColorBrush(_settings.Transparency == "Opaque"
+            ? Color.FromRgb(background.R, background.G, background.B)
+            : Color.FromArgb(
+                (byte)Math.Clamp((int)Math.Round(_settings.BarOpacity * 2.55), 1, 255),
+                background.R, background.G, background.B));
         Application.Current.Resources["SurfaceBrush"] = Background;
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
-            WindowsTheme.Apply(hwnd, _settings.Transparency, background, _settings.BarOpacity, !light);
+        {
+            if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is { } target)
+                target.BackgroundColor = Colors.Transparent;
+            WindowsTheme.Apply(hwnd, _settings.Transparency, !light);
+        }
         ConfigureGlobalHotkey(hwnd);
         AppHost.Save();
         SyncStartupShortcut();
