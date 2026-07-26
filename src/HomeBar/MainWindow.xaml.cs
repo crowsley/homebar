@@ -764,6 +764,9 @@ public partial class MainWindow : Window
         _lastActivity = DateTime.Now;
         BeginAnimation(OpacityProperty, null);
         if (Opacity < 1) Opacity = 1;
+        ItemsPanel.Opacity = 1;
+        HomeArea.Opacity = 1;
+        MenuArea.Opacity = 1;
         BarLayout.RenderTransform = Transform.Identity;
         HomeArea.Visibility = Visibility.Visible;
         foreach (FrameworkElement element in ItemsPanel.Children.OfType<FrameworkElement>())
@@ -775,6 +778,9 @@ public partial class MainWindow : Window
         if (!_settings.ScreenProtection)
         {
             Opacity = 1;
+            ItemsPanel.Opacity = 1;
+            HomeArea.Opacity = 1;
+            MenuArea.Opacity = 1;
             return;
         }
         if (DateTime.Now - _lastActivity >= TimeSpan.FromMinutes(_settings.ScreenProtectionDelayMinutes))
@@ -783,7 +789,10 @@ public partial class MainWindow : Window
             var target = _settings.ScreenProtectionDimPercent / 100d;
             if (_settings.AdaptiveDimming)
                 target = Math.Max(0.1, target - Math.Min(0.2, idle.TotalMinutes / 120d));
-            Opacity = target;
+            Opacity = _settings.KeepIconColors ? 1 : target;
+            ItemsPanel.Opacity = 1;
+            HomeArea.Opacity = _settings.KeepIconColors ? target : 1;
+            MenuArea.Opacity = _settings.KeepIconColors ? target : 1;
             var shift = _settings.ScreenProtectionShiftPixels;
             if (shift > 0)
             {

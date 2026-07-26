@@ -21,6 +21,7 @@ public sealed class BarSettings
     public int HorizontalMargin { get; set; } = 3;
     public bool ShowLabels { get; set; }
     public bool ShowTooltips { get; set; } = true;
+    public bool KeepIconColors { get; set; } = true;
     public string Theme { get; set; } = "Dark";
     public string Transparency { get; set; } = "Glass";
     public int BarOpacity { get; set; } = 92;

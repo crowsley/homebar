@@ -54,6 +54,7 @@ type, and Home Bar version with the results.
 - [ ] Menus and folder flyouts prevent premature hiding.
 - [ ] Reduced-motion mode disables or reduces animation.
 - [ ] Dimming starts after the configured inactivity period.
+- [ ] **Keep original icon colours** leaves pinned icons at full colour while the bar dims.
 - [ ] Pixel shifting stays within the configured range.
 - [ ] Mouse or keyboard activity restores normal brightness and position.
 
