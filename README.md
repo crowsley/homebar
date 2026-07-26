@@ -19,6 +19,9 @@ automatically signs each newly installed test build before launching it.
 The installer is currently unsigned, so Windows may show a security warning.
 The release downloads include SHA-256 digests published by GitHub.
 
+Developers preparing a release and users checking a download should follow the
+[Windows signing and safety guide](SIGNING.md).
+
 ### Main features
 
 - Native desktop app bar that reserves screen space
@@ -118,6 +121,7 @@ version tag such as `v1.0.5` is pushed.
 - Follow the [public testing checklist](docs/TESTING.md) when testing a build.
 - Use the [issue form](https://github.com/crowsley/homebar/issues/new/choose) to report a bug or request a feature.
 - Report vulnerabilities privately according to [SECURITY.md](SECURITY.md).
+- Follow [SIGNING.md](SIGNING.md) for release signing and download verification.
 - Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Relationship to Linkbar
