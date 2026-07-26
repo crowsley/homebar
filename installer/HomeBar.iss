@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.4"
+  #define MyAppVersion "1.0.5"
 #endif
 
 [Setup]
@@ -38,6 +38,7 @@ Name: "startup"; Description: "Start Home Bar when I sign in"; GroupDescription:
 [Files]
 Source: "..\artifacts\release\HomeBar.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\artifacts\release\HomeBar.pdb"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Sign-LocalDevelopment.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
 Name: "{group}\Home Bar"; Filename: "{app}\HomeBar.exe"
@@ -45,4 +46,5 @@ Name: "{autodesktop}\Home Bar"; Filename: "{app}\HomeBar.exe"; Tasks: desktopico
 Name: "{userstartup}\Home Bar"; Filename: "{app}\HomeBar.exe"; Tasks: startup
 
 [Run]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{tmp}\Sign-LocalDevelopment.ps1"" -InstallPath ""{app}"""; Flags: runhidden waituntilterminated
 Filename: "{app}\HomeBar.exe"; Description: "Launch Home Bar"; Flags: nowait postinstall

@@ -9,6 +9,7 @@ type, and Home Bar version with the results.
 - [ ] `dotnet build HomeBar.sln -c Release` completes with no errors.
 - [ ] The self-contained `win-x64` publish completes.
 - [ ] The installer completes and registers Home Bar in Windows installed apps.
+- [ ] A machine with the local development certificate automatically signs the installed executable.
 - [ ] Home Bar opens from the Start menu.
 - [ ] The portable executable opens without installation.
 - [ ] Uninstall removes application files without deleting user settings unexpectedly.
