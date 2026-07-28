@@ -1,0 +1,25 @@
+<UserControl x:Class="HomeBar.Controls.NumericUpDown"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="32">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="Auto"/>
+    </Grid.ColumnDefinitions>
+    <TextBox x:Name="ValueTextBox" Grid.Column="0" VerticalContentAlignment="Center"
+             Padding="4,0" TextChanged="ValueTextBox_TextChanged"
+             LostFocus="ValueTextBox_LostFocus" KeyDown="ValueTextBox_KeyDown"
+             PreviewMouseWheel="NumericUpDown_PreviewMouseWheel"/>
+    <Grid Grid.Column="1" Margin="2,0,0,0" Width="20">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="1*"/>
+        <RowDefinition Height="1*"/>
+      </Grid.RowDefinitions>
+      <RepeatButton x:Name="UpButton" Grid.Row="0" Content="▲" FontSize="7"
+                    Padding="0" Margin="0,0,0,1" Click="UpButton_Click" Focusable="False"/>
+      <RepeatButton x:Name="DownButton" Grid.Row="1" Content="▼" FontSize="7"
+                    Padding="0" Margin="0,1,0,0" Click="DownButton_Click" Focusable="False"/>
+    </Grid>
+  </Grid>
+</UserControl>

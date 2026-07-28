@@ -105,16 +105,43 @@ public partial class MainWindow : Window
         ItemsPanel.Children.Clear();
         DropHint.Visibility = _settings.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         var items = _settings.ReverseOrder ? _settings.Items.AsEnumerable().Reverse() : _settings.Items;
+        var vertical = _settings.Edge is "Left" or "Right";
         foreach (var item in items)
         {
             if (item.IsSeparator)
             {
+                var sepWidth = vertical ? Math.Max(8, Math.Min(_settings.Height - 8, _settings.IconSize)) : Math.Max(1, _settings.SeparatorWidth);
+                var sepHeight = vertical ? Math.Max(1, _settings.SeparatorWidth) : Math.Max(8, Math.Min(_settings.Height - 8, _settings.IconSize));
+                var sepMargin = vertical
+                    ? new Thickness(_settings.VerticalMargin, _settings.HorizontalMargin, _settings.VerticalMargin, _settings.HorizontalMargin)
+                    : new Thickness(_settings.HorizontalMargin, _settings.VerticalMargin, _settings.HorizontalMargin, _settings.VerticalMargin);
+
+                Brush sepBg = _settings.SeparatorStyle switch
+                {
+                    "Blank" => System.Windows.Media.Brushes.Transparent,
+                    "Dots" => new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)),
+                    _ => new SolidColorBrush(Color.FromArgb(50, 255, 255, 255))
+                };
+
                 var separator = new Border
                 {
-                    Width = 1, Height = Math.Max(20, _settings.IconSize),
-                    Margin = new Thickness(10, 0, 10, 0), Background = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255)),
-                    Tag = item, Cursor = _settings.Locked ? Cursors.Arrow : Cursors.Hand
+                    Width = sepWidth,
+                    Height = sepHeight,
+                    Margin = sepMargin,
+                    Background = sepBg,
+                    Tag = item,
+                    Cursor = _settings.Locked ? Cursors.Arrow : Cursors.Hand
                 };
+
+                if (_settings.SeparatorStyle == "Dots")
+                {
+                    separator.CornerRadius = new CornerRadius(Math.Min(sepWidth, sepHeight) / 2.0);
+                }
+                else if (_settings.SeparatorStyle == "Line" && (sepWidth == 1 || sepHeight == 1))
+                {
+                    separator.CornerRadius = new CornerRadius(0);
+                }
+
                 separator.PreviewMouseLeftButtonDown += Item_PreviewMouseLeftButtonDown;
                 separator.PreviewMouseMove += Item_PreviewMouseMove;
                 ItemsPanel.Children.Add(separator);
@@ -142,12 +169,18 @@ public partial class MainWindow : Window
                     }
                 };
             }
+
+            var btnWidth = Math.Max(_settings.TouchMode ? 64 : 32, _settings.IconSize + (_settings.HorizontalMargin * 2));
+            var maxBtnHeight = Math.Max(20, _settings.Height - 4);
+            var targetBtnHeight = _settings.IconSize + (_settings.ShowLabels ? 30 : (_settings.VerticalMargin * 2));
+            var btnHeight = Math.Max(_settings.TouchMode ? 64 : 24, Math.Min(maxBtnHeight, targetBtnHeight));
+
             var button = new Button
             {
                 Style = (Style)FindResource("BarButton"),
-                Width = Math.Max(_settings.TouchMode ? 68 : 56, _settings.IconSize + 20),
-                Height = Math.Max(_settings.TouchMode ? 68 : 56, _settings.IconSize + (_settings.ShowLabels ? 30 : 20)),
-                Margin = new Thickness(_settings.HorizontalMargin, 0, _settings.HorizontalMargin, 0),
+                Width = btnWidth,
+                Height = btnHeight,
+                Margin = new Thickness(_settings.HorizontalMargin, _settings.VerticalMargin, _settings.HorizontalMargin, _settings.VerticalMargin),
                 Content = content,
                 ToolTip = _settings.ShowTooltips ? $"{item.Name}\n{item.Path}" : null,
                 Tag = item
@@ -495,6 +528,13 @@ public partial class MainWindow : Window
             Width = _settings.Height;
         else
             Height = _settings.Height;
+
+        var handleSize = Math.Max(18, Math.Min(42, _settings.Height - 8));
+        DragHandle.Width = DragHandle.Height = handleSize;
+        DragHandleText.FontSize = Math.Max(10, handleSize - 16);
+        MenuButton.Width = MenuButton.Height = handleSize;
+        MenuButtonText.FontSize = Math.Max(10, handleSize - 16);
+
         Topmost = _settings.AlwaysOnTop;
         ConfigureOrientation(vertical);
         ItemsPanel.HorizontalAlignment = vertical ? HorizontalAlignment.Center : _settings.Alignment switch
@@ -604,13 +644,13 @@ public partial class MainWindow : Window
             HomeArea.Orientation = Orientation.Vertical;
             MenuArea.Orientation = Orientation.Vertical;
             ItemsPanel.Orientation = Orientation.Vertical;
-            HomeSeparator.Width = 30;
+            HomeSeparator.Width = Math.Max(10, _settings.Height - 16);
             HomeSeparator.Height = 1;
-            HomeSeparator.Margin = new Thickness(0, 0, 0, 8);
-            DragHandle.Margin = new Thickness(0, 4, 0, 10);
+            HomeSeparator.Margin = new Thickness(0, 0, 0, 6);
+            DragHandle.Margin = new Thickness(0, 2, 0, 6);
             ItemsScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
             ItemsScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
-            BarLayout.Margin = new Thickness(5, 8, 5, 8);
+            BarLayout.Margin = new Thickness(2, 4, 2, 4);
         }
         else
         {
@@ -620,12 +660,12 @@ public partial class MainWindow : Window
             MenuArea.Orientation = Orientation.Horizontal;
             ItemsPanel.Orientation = Orientation.Horizontal;
             HomeSeparator.Width = 1;
-            HomeSeparator.Height = 30;
-            HomeSeparator.Margin = new Thickness(0, 0, 8, 0);
-            DragHandle.Margin = new Thickness(4, 0, 10, 0);
+            HomeSeparator.Height = Math.Max(10, _settings.Height - 16);
+            HomeSeparator.Margin = new Thickness(0, 0, 6, 0);
+            DragHandle.Margin = new Thickness(2, 0, 6, 0);
             ItemsScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
             ItemsScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            BarLayout.Margin = new Thickness(8, 5, 8, 5);
+            BarLayout.Margin = new Thickness(4, 2, 4, 2);
         }
     }
 

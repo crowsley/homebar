@@ -12,13 +12,16 @@ public sealed class BarSettings
     public string Name { get; set; } = "Home";
     public string MonitorDeviceName { get; set; } = "";
     public string Edge { get; set; } = "Top";
-    public int Height { get; set; } = 68;
+    public int Height { get; set; } = 48;
     public string Alignment { get; set; } = "Center";
     public bool ReverseOrder { get; set; }
     public bool AlwaysOnTop { get; set; } = true;
     public bool Locked { get; set; }
     public int IconSize { get; set; } = 32;
     public int HorizontalMargin { get; set; } = 3;
+    public int VerticalMargin { get; set; } = 4;
+    public int SeparatorWidth { get; set; } = 16;
+    public string SeparatorStyle { get; set; } = "Line";
     public bool ShowLabels { get; set; }
     public bool ShowTooltips { get; set; } = true;
     public bool KeepIconColors { get; set; } = true;

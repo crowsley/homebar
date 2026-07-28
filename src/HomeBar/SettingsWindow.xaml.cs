@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Navigation;
 using HomeBar.Models;
 using ComboBox = System.Windows.Controls.ComboBox;
 using ComboBoxItem = System.Windows.Controls.ComboBoxItem;
@@ -35,31 +36,34 @@ public partial class SettingsWindow : Window
         Select(AlignmentBox, settings.Alignment);
         Select(ThemeBox, settings.Theme);
         Select(TransparencyBox, settings.Transparency);
-        OpacityBox.Text = settings.BarOpacity.ToString();
+        OpacityBox.Value = settings.BarOpacity;
         BackgroundColorBox.Text = settings.BackgroundColor;
         MenuColorBox.Text = settings.MenuColor;
         TextColorBox.Text = settings.TextColor;
-        HeightBox.Text = settings.Height.ToString();
+        HeightBox.Value = settings.Height;
         TopmostBox.IsChecked = settings.AlwaysOnTop;
-        IconSizeBox.Text = settings.IconSize.ToString();
-        MarginBox.Text = settings.HorizontalMargin.ToString();
+        IconSizeBox.Value = settings.IconSize;
+        MarginBox.Value = settings.HorizontalMargin;
+        VerticalMarginBox.Value = settings.VerticalMargin;
+        SeparatorWidthBox.Value = settings.SeparatorWidth;
+        Select(SeparatorStyleBox, settings.SeparatorStyle);
         LabelsBox.IsChecked = settings.ShowLabels;
         TooltipsBox.IsChecked = settings.ShowTooltips;
         KeepIconColorsBox.IsChecked = settings.KeepIconColors;
         LockedBox.IsChecked = settings.Locked;
         AutoHideBox.IsChecked = settings.AutoHide;
-        AutoHideDelayBox.Text = settings.AutoHideDelay.ToString();
-        AutoHideAnimationBox.Text = settings.AutoHideAnimationMs.ToString();
-        RevealThicknessBox.Text = settings.RevealThickness.ToString();
-        JumpListBox.Text = settings.JumpListCount.ToString();
+        AutoHideDelayBox.Value = settings.AutoHideDelay;
+        AutoHideAnimationBox.Value = settings.AutoHideAnimationMs;
+        RevealThicknessBox.Value = settings.RevealThickness;
+        JumpListBox.Value = settings.JumpListCount;
         ScreenProtectionBox.IsChecked = settings.ScreenProtection;
-        ProtectionDelayBox.Text = settings.ScreenProtectionDelayMinutes.ToString();
-        ProtectionDimBox.Text = settings.ScreenProtectionDimPercent.ToString();
-        ProtectionShiftBox.Text = settings.ScreenProtectionShiftPixels.ToString();
+        ProtectionDelayBox.Value = settings.ScreenProtectionDelayMinutes;
+        ProtectionDimBox.Value = settings.ScreenProtectionDimPercent;
+        ProtectionShiftBox.Value = settings.ScreenProtectionShiftPixels;
         AdaptiveDimmingBox.IsChecked = settings.AdaptiveDimming;
         HideStaticBox.IsChecked = settings.HideStaticWhenDimmed;
         StartWithWindowsBox.IsChecked = settings.StartWithWindows;
-        StartupDelayBox.Text = settings.StartupDelaySeconds.ToString();
+        StartupDelayBox.Value = settings.StartupDelaySeconds;
         RestartAfterCrashBox.IsChecked = settings.RestartAfterCrash;
         GlobalHotkeyBox.IsChecked = settings.GlobalHotkeyEnabled;
         TouchModeBox.IsChecked = settings.TouchMode;
@@ -83,18 +87,21 @@ public partial class SettingsWindow : Window
                 Select(EdgeBox, defaults.Edge);
                 OrderBox.SelectedIndex = 0;
                 Select(AlignmentBox, defaults.Alignment);
-                HeightBox.Text = defaults.Height.ToString();
+                HeightBox.Value = defaults.Height;
                 TopmostBox.IsChecked = defaults.AlwaysOnTop;
                 Select(ThemeBox, defaults.Theme);
                 Select(TransparencyBox, defaults.Transparency);
-                OpacityBox.Text = defaults.BarOpacity.ToString();
+                OpacityBox.Value = defaults.BarOpacity;
                 BackgroundColorBox.Text = defaults.BackgroundColor;
                 MenuColorBox.Text = defaults.MenuColor;
                 TextColorBox.Text = defaults.TextColor;
                 break;
             case 1:
-                IconSizeBox.Text = defaults.IconSize.ToString();
-                MarginBox.Text = defaults.HorizontalMargin.ToString();
+                IconSizeBox.Value = defaults.IconSize;
+                MarginBox.Value = defaults.HorizontalMargin;
+                VerticalMarginBox.Value = defaults.VerticalMargin;
+                SeparatorWidthBox.Value = defaults.SeparatorWidth;
+                Select(SeparatorStyleBox, defaults.SeparatorStyle);
                 LabelsBox.IsChecked = defaults.ShowLabels;
                 TooltipsBox.IsChecked = defaults.ShowTooltips;
                 KeepIconColorsBox.IsChecked = defaults.KeepIconColors;
@@ -102,19 +109,19 @@ public partial class SettingsWindow : Window
                 break;
             case 2:
                 AutoHideBox.IsChecked = defaults.AutoHide;
-                AutoHideDelayBox.Text = defaults.AutoHideDelay.ToString();
-                AutoHideAnimationBox.Text = defaults.AutoHideAnimationMs.ToString();
-                RevealThicknessBox.Text = defaults.RevealThickness.ToString();
+                AutoHideDelayBox.Value = defaults.AutoHideDelay;
+                AutoHideAnimationBox.Value = defaults.AutoHideAnimationMs;
+                RevealThicknessBox.Value = defaults.RevealThickness;
                 break;
             case 3:
                 ScreenProtectionBox.IsChecked = defaults.ScreenProtection;
-                ProtectionDelayBox.Text = defaults.ScreenProtectionDelayMinutes.ToString();
-                ProtectionDimBox.Text = defaults.ScreenProtectionDimPercent.ToString();
-                ProtectionShiftBox.Text = defaults.ScreenProtectionShiftPixels.ToString();
+                ProtectionDelayBox.Value = defaults.ScreenProtectionDelayMinutes;
+                ProtectionDimBox.Value = defaults.ScreenProtectionDimPercent;
+                ProtectionShiftBox.Value = defaults.ScreenProtectionShiftPixels;
                 AdaptiveDimmingBox.IsChecked = defaults.AdaptiveDimming;
                 HideStaticBox.IsChecked = defaults.HideStaticWhenDimmed;
                 StartWithWindowsBox.IsChecked = defaults.StartWithWindows;
-                StartupDelayBox.Text = defaults.StartupDelaySeconds.ToString();
+                StartupDelayBox.Value = defaults.StartupDelaySeconds;
                 RestartAfterCrashBox.IsChecked = defaults.RestartAfterCrash;
                 GlobalHotkeyBox.IsChecked = defaults.GlobalHotkeyEnabled;
                 TouchModeBox.IsChecked = defaults.TouchMode;
@@ -145,31 +152,34 @@ public partial class SettingsWindow : Window
         _settings.Alignment = Value(AlignmentBox);
         _settings.Theme = Value(ThemeBox);
         _settings.Transparency = Value(TransparencyBox);
-        _settings.BarOpacity = Number(OpacityBox, 20, 100, 92);
+        _settings.BarOpacity = OpacityBox.Value;
         _settings.BackgroundColor = Color(BackgroundColorBox.Text, "#1F1F23");
         _settings.MenuColor = Color(MenuColorBox.Text, "#F02B2B30");
         _settings.TextColor = Color(TextColorBox.Text, "#F5F5F5");
-        _settings.Height = Number(HeightBox, 48, 160, 68);
+        _settings.Height = HeightBox.Value;
         _settings.AlwaysOnTop = TopmostBox.IsChecked == true;
-        _settings.IconSize = Number(IconSizeBox, 16, 96, 32);
-        _settings.HorizontalMargin = Number(MarginBox, 0, 30, 3);
+        _settings.IconSize = IconSizeBox.Value;
+        _settings.HorizontalMargin = MarginBox.Value;
+        _settings.VerticalMargin = VerticalMarginBox.Value;
+        _settings.SeparatorWidth = SeparatorWidthBox.Value;
+        _settings.SeparatorStyle = string.IsNullOrWhiteSpace(Value(SeparatorStyleBox)) ? "Line" : Value(SeparatorStyleBox);
         _settings.ShowLabels = LabelsBox.IsChecked == true;
         _settings.ShowTooltips = TooltipsBox.IsChecked == true;
         _settings.KeepIconColors = KeepIconColorsBox.IsChecked == true;
         _settings.Locked = LockedBox.IsChecked == true;
         _settings.AutoHide = AutoHideBox.IsChecked == true;
-        _settings.AutoHideDelay = Number(AutoHideDelayBox, 100, 10000, 800);
-        _settings.AutoHideAnimationMs = Number(AutoHideAnimationBox, 0, 2000, 180);
-        _settings.RevealThickness = Number(RevealThicknessBox, 1, 20, 3);
-        _settings.JumpListCount = Number(JumpListBox, 0, 60, 16);
+        _settings.AutoHideDelay = AutoHideDelayBox.Value;
+        _settings.AutoHideAnimationMs = AutoHideAnimationBox.Value;
+        _settings.RevealThickness = RevealThicknessBox.Value;
+        _settings.JumpListCount = JumpListBox.Value;
         _settings.ScreenProtection = ScreenProtectionBox.IsChecked == true;
-        _settings.ScreenProtectionDelayMinutes = Number(ProtectionDelayBox, 1, 240, 5);
-        _settings.ScreenProtectionDimPercent = Number(ProtectionDimBox, 10, 80, 35);
-        _settings.ScreenProtectionShiftPixels = Number(ProtectionShiftBox, 0, 8, 2);
+        _settings.ScreenProtectionDelayMinutes = ProtectionDelayBox.Value;
+        _settings.ScreenProtectionDimPercent = ProtectionDimBox.Value;
+        _settings.ScreenProtectionShiftPixels = ProtectionShiftBox.Value;
         _settings.AdaptiveDimming = AdaptiveDimmingBox.IsChecked == true;
         _settings.HideStaticWhenDimmed = HideStaticBox.IsChecked == true;
         _settings.StartWithWindows = StartWithWindowsBox.IsChecked == true;
-        _settings.StartupDelaySeconds = Number(StartupDelayBox, 0, 120, 0);
+        _settings.StartupDelaySeconds = StartupDelayBox.Value;
         _settings.RestartAfterCrash = RestartAfterCrashBox.IsChecked == true;
         _settings.GlobalHotkeyEnabled = GlobalHotkeyBox.IsChecked == true;
         _settings.TouchMode = TouchModeBox.IsChecked == true;
@@ -181,9 +191,6 @@ public partial class SettingsWindow : Window
         _settings.CustomAiUrl = CustomAiUrlBox.Text.Trim();
         _apply();
     }
-
-    private static int Number(TextBox box, int min, int max, int fallback) =>
-        int.TryParse(box.Text, out var value) ? Math.Clamp(value, min, max) : fallback;
 
     private static string Color(string value, string fallback)
     {
@@ -250,5 +257,15 @@ public partial class SettingsWindow : Window
         catch { }
         if (picker.ShowDialog() == System.Windows.Forms.DialogResult.OK)
             target.Text = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}";
+    }
+
+    private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch { }
+        e.Handled = true;
     }
 }
