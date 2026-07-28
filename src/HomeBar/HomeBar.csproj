@@ -10,9 +10,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>HomeBar</AssemblyName>
     <RootNamespace>HomeBar</RootNamespace>
-    <Version>1.0.7</Version>
-    <AssemblyVersion>1.0.7.0</AssemblyVersion>
-    <FileVersion>1.0.7.0</FileVersion>
+    <Version>1.0.8</Version>
+    <AssemblyVersion>1.0.8.0</AssemblyVersion>
+    <FileVersion>1.0.8.0</FileVersion>
     <Authors>Home Bar contributors</Authors>
     <Description>A modern desktop shortcut bar for Windows 11.</Description>
     <PublishSingleFile>true</PublishSingleFile>

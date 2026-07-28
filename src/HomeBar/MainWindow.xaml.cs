@@ -182,7 +182,7 @@ public partial class MainWindow : Window
                 Height = btnHeight,
                 Margin = new Thickness(_settings.HorizontalMargin, _settings.VerticalMargin, _settings.HorizontalMargin, _settings.VerticalMargin),
                 Content = content,
-                ToolTip = _settings.ShowTooltips ? $"{item.Name}\n{item.Path}" : null,
+                ToolTip = _settings.ShowTooltips ? item.Name : null,
                 Tag = item
             };
             button.Click += Item_Click;
